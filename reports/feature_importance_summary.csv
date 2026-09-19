@@ -1,0 +1,32 @@
+feature,regression,classifier_india,wb_temporal
+MonsoonIntensity,0.0531,0.0,0.0
+Siltation,0.0528,0.0,0.0
+AgriculturalPractices,0.0527,0.0,0.0
+DamsQuality,0.0526,0.0,0.0
+WetlandLoss,0.0526,0.0,0.0
+TopographyDrainage,0.0521,0.0,0.0
+Deforestation,0.0519,0.0,0.0
+DeterioratingInfrastructure,0.0517,0.0,0.0
+PopulationScore,0.051,0.0,0.0
+ClimateChange,0.0507,0.0,0.0
+RiverManagement,0.05,0.0,0.0
+Watersheds,0.0499,0.0,0.0
+Urbanization,0.0493,0.0,0.0
+PoliticalFactors,0.0492,0.0,0.0
+IneffectiveDisasterPreparedness,0.0491,0.0,0.0
+Soil Type_enc,0.0,0.0672,0.0
+Rainfall (mm),0.0,0.2807,0.0
+Land Cover_enc,0.0,0.059,0.0
+Elevation (m),0.0,0.2901,0.0
+Water Level (m),0.0,0.303,0.0
+dfsi_score,0.0,0.0,0.0587
+district_enc,0.0,0.0,0.0309
+elevation,0.0,0.0,0.1787
+month,0.0,0.0,0.4267
+rain_lag_t1,0.0,0.0,0.0504
+rain_lag_t3,0.0,0.0,0.0392
+rain_lag_t7,0.0,0.0,0.0481
+rain_sum_14d,0.0,0.0,0.0573
+rain_sum_3d,0.0,0.0,0.0391
+rain_sum_7d,0.0,0.0,0.0432
+year,0.0,0.0,0.0276

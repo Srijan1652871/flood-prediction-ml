@@ -1,0 +1,30 @@
+{
+  "model_name": "India Binary Flood Classifier",
+  "version": "v1",
+  "algorithm": "RandomForestClassifier",
+  "trained_on": "2026-09-15T19:06:05.159324",
+  "training_rows": 8000,
+  "features": [
+    "Rainfall (mm)",
+    "Elevation (m)",
+    "Water Level (m)",
+    "Soil Type_enc",
+    "Land Cover_enc"
+  ],
+  "n_features": 5,
+  "target": "Flood Occurred",
+  "metrics": {
+    "accuracy": 0.5,
+    "precision": 0.5062,
+    "recall": 0.4471,
+    "f1": 0.4748,
+    "cv_f1_mean": 0.4978
+  },
+  "hyperparams": {
+    "n_estimators": 200,
+    "max_depth": 10,
+    "class_weight": "balanced"
+  },
+  "output": "0 = No Flood, 1 = Flood",
+  "usage": "bundle = joblib.load('models/label_encoders_classifier.pkl');\nmodel  = joblib.load('models/model_classifier_india_v1.pkl')"
+}

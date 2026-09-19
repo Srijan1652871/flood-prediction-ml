@@ -1,0 +1,42 @@
+{
+  "model_name": "Flood Probability Regressor",
+  "version": "v1",
+  "algorithm": "XGBoostRegressor",
+  "trained_on": "2026-09-15T19:00:15.909102",
+  "training_rows": 894365,
+  "features": [
+    "MonsoonIntensity",
+    "TopographyDrainage",
+    "RiverManagement",
+    "Deforestation",
+    "Urbanization",
+    "ClimateChange",
+    "DamsQuality",
+    "Siltation",
+    "AgriculturalPractices",
+    "Encroachments",
+    "IneffectiveDisasterPreparedness",
+    "DrainageSystems",
+    "CoastalVulnerability",
+    "Landslides",
+    "Watersheds",
+    "DeterioratingInfrastructure",
+    "PopulationScore",
+    "WetlandLoss",
+    "InadequatePlanning",
+    "PoliticalFactors"
+  ],
+  "n_features": 20,
+  "target": "FloodProbability",
+  "r2_train": 0.8446,
+  "r2_val": 0.8355,
+  "rmse_val": 0.0207,
+  "hyperparams": {
+    "n_estimators": 500,
+    "learning_rate": 0.05,
+    "max_depth": 6,
+    "subsample": 0.8
+  },
+  "output_range": "0.0 \u2013 1.0 (multiply by 100 for risk score)",
+  "usage": "joblib.load('models/model_regression_v1.pkl')"
+}

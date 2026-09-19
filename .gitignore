@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Environment — never commit secrets
+.env
+
+# ── DATA (excluded — too large / proprietary) ───────────────
+# All raw datasets, shapefiles, GRDs, TIFs are excluded.
+# Only models/*.pkl are kept (small, versioned, shareable).
+data/
+
+# ── Frontend ─────────────────────────────────────────────────
+frontend/dist/
+frontend/node_modules/
+
+# ── Scratch / one-off test files ─────────────────────────────
+test_lookups.py
+test_risk.py
+test.py
+checker.py
+apply_fixes.py
+elevation_lookup.py
+merge_srtm_tiles.py
+results_analysis.json
+
+# ── OS ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDE ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,55 @@
+/* PronenessCard.module.css */
+
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.headerLabel {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.dfsi {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--ink3);
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.valueRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon { font-size: 14px; }
+
+.value {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.detail {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 8px;
+  line-height: 1.5;
+  padding-top: 8px;
+  border-top: 1px solid var(--border2);
+}

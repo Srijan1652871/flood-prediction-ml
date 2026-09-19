@@ -1,0 +1,22 @@
+/* RainfallChart.module.css */
+
+.block {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink3);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.chartWrap {
+  height: 150px;
+  position: relative;
+}

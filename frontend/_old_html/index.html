@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flood Prediction & Monitoring System</title>
+
+  <!-- ── Leaflet.js map ─────────────────────────────────── -->
+  <link  rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- ── Leaflet Geocoder (place name search) ──────────── -->
+  <link  rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css">
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+  <!-- ── Chart.js (rainfall bar chart) ────────────────── -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- ── Project CSS ───────────────────────────────────── -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── TOP NAV ──────────────────────────────────────────── -->
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <span class="brand-icon">🌊</span>
+      <span class="brand-name">FloodWatch India</span>
+    </div>
+    <div class="topnav-meta">
+      IoT & Image Processing Based Flood Prediction System
+    </div>
+    <div id="server-status" class="server-dot offline" title="Checking server..."></div>
+  </nav>
+
+  <!-- ── MAIN LAYOUT ──────────────────────────────────────── -->
+  <div class="app-layout">
+
+    <!-- LEFT: Map ──────────────────────────────────────────── -->
+    <div class="map-section">
+
+      <!-- Search bar -->
+      <div class="search-bar-wrapper">
+        <input
+          type="text"
+          id="search-input"
+          class="search-input"
+          placeholder="🔍  Search a city, district or place..."
+          autocomplete="off"
+        >
+        <div id="search-results" class="search-dropdown hidden"></div>
+      </div>
+
+      <!-- Leaflet map container -->
+      <div id="map"></div>
+
+      <!-- Layer toggles -->
+      <div class="layer-controls">
+        <button class="layer-btn active" data-layer="districts" onclick="toggleLayer('districts', this)">
+          🗺 WB Districts
+        </button>
+        <button class="layer-btn" data-layer="history" onclick="toggleLayer('history', this)">
+          📜 Flood History
+        </button>
+        <button class="layer-btn" data-layer="catchments" onclick="toggleLayer('catchments', this)">
+          🏞 Catchments
+        </button>
+      </div>
+
+      <!-- Year / month selector for WB GeoJSON -->
+      <div class="time-controls">
+        <label class="time-label">WB Flood Map</label>
+        <select id="year-select" onchange="onTimeChange()">
+          <option value="2024" selected>2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+          <option value="2021">2021</option>
+          <option value="2020">2020</option>
+          <option value="2019">2019</option>
+          <option value="2018">2018</option>
+        </select>
+        <select id="month-select" onchange="onTimeChange()">
+          <option value="9" selected>September</option>
+          <option value="10">October</option>
+          <option value="8">August</option>
+          <option value="7">July</option>
+          <option value="6">June</option>
+        </select>
+      </div>
+
+      <!-- Coordinates display -->
+      <div id="coord-display" class="coord-display hidden">
+        <span id="coord-text">📍 Click map to pin location</span>
+        <button id="check-btn" class="check-btn hidden" onclick="runRiskCheck()">
+          Check Flood Risk →
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Results panel ───────────────────────────────── -->
+    <div class="results-panel" id="results-panel">
+
+      <!-- Default state -->
+      <div id="panel-default" class="panel-default">
+        <div class="panel-default-icon">🗺</div>
+        <div class="panel-default-title">Pin a location</div>
+        <div class="panel-default-sub">Click anywhere on the map, then click "Check Flood Risk" to see the real-time risk assessment.</div>
+      </div>
+
+      <!-- Loading state -->
+      <div id="panel-loading" class="panel-loading hidden">
+        <div class="spinner"></div>
+        <div class="loading-text">Fetching risk data...</div>
+      </div>
+
+      <!-- Results state -->
+      <div id="panel-results" class="hidden">
+
+        <!-- Location header -->
+        <div class="result-location">
+          <div id="result-district" class="result-district">—</div>
+          <div id="result-coords"   class="result-coords">—</div>
+        </div>
+
+        <!-- Risk score -->
+        <div class="score-block">
+          <div id="risk-score" class="risk-score">—</div>
+          <div id="risk-label" class="risk-label">—</div>
+          <div id="alert-msg"  class="alert-msg"></div>
+        </div>
+
+        <!-- 3 factor bars -->
+        <div class="factors-block">
+          <div class="factor-title">Contributing Factors</div>
+
+          <div class="factor-row">
+            <div class="factor-label">
+              <span>Terrain Proneness</span>
+              <span id="terrain-val" class="factor-val">—/40</span>
+            </div>
+            <div class="factor-track">
+              <div id="terrain-bar" class="factor-fill amber" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="factor-row">
+            <div class="factor-label">
+              <span>Hydrological Load</span>
+              <span id="hydro-val" class="factor-val">—/40</span>
+            </div>
+            <div class="factor-track">
+              <div id="hydro-bar" class="factor-fill blue" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div class="factor-row">
+            <div class="factor-label">
+              <span>Atmospheric Trigger</span>
+              <span id="atm-val" class="factor-val">—/20</span>
+            </div>
+            <div class="factor-track">
+              <div id="atm-bar" class="factor-fill purple" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proneness block -->
+        <div id="prone-block" class="prone-block">
+          <div class="prone-label-text">Long-Term Vulnerability</div>
+          <div id="prone-label" class="prone-value">—</div>
+          <div id="prone-detail" class="prone-detail"></div>
+        </div>
+
+        <!-- WB sub-model (only shown for WB locations) -->
+        <div id="wb-block" class="wb-block hidden">
+          <div class="wb-title">WB District Model Prediction</div>
+          <div id="wb-result" class="wb-result"></div>
+        </div>
+
+        <!-- Raw data toggle -->
+        <details class="raw-data">
+          <summary>View raw input values</summary>
+          <div id="raw-data-content" class="raw-data-content"></div>
+        </details>
+
+        <!-- Rainfall chart -->
+        <div class="chart-block">
+          <div class="chart-title">Annual Monsoon Rainfall 2018–2024 (mm)</div>
+          <canvas id="rain-chart" height="140"></canvas>
+        </div>
+
+        <!-- Image upload panel -->
+        <div class="upload-block">
+          <div class="upload-title">🛰 Satellite / Drone Image Analysis</div>
+          <div
+            id="upload-zone"
+            class="upload-zone"
+            ondragover="onDragOver(event)"
+            ondragleave="onDragLeave(event)"
+            ondrop="onDrop(event)"
+            onclick="document.getElementById('file-input').click()"
+          >
+            <div class="upload-icon">📡</div>
+            <div class="upload-hint">Drop satellite or drone image here<br>
+              <small>JPG · PNG · TIF · max 10MB</small>
+            </div>
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.tif,.tiff"
+                   style="display:none" onchange="onFileSelect(event)">
+          </div>
+
+          <div id="upload-result" class="upload-result hidden">
+            <div id="flood-pct-display" class="flood-pct"></div>
+            <img id="overlay-img" class="overlay-img" src="" alt="Flood overlay">
+            <div class="upload-note">Blue contours = detected flood/water pixels</div>
+          </div>
+
+          <div id="upload-loading" class="upload-loading hidden">
+            <div class="spinner-sm"></div>
+            Processing image...
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Error state -->
+      <div id="panel-error" class="panel-error hidden">
+        <div class="error-icon">⚠️</div>
+        <div id="error-msg" class="error-msg"></div>
+        <div class="error-hint">Is the Flask server running? → python backend/app.py</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Scripts ────────────────────────────────────────── -->
+  <script src="js/api.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/chart_rainfall.js"></script>
+  <script src="js/upload.js"></script>
+
+</body>
+</html>

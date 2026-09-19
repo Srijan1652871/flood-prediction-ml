@@ -1,0 +1,105 @@
+PHASE 2 VALIDATION REPORT
+=================================================================
+Event 1 pass: False
+Event 2 pass: True
+
+=================================================================
+EVENT: October 2023 — Sikkim GLOF → North Bengal flash flood
+=================================================================
+  Accuracy : 0.5909
+  Recall   : 0.0000  (target: > 0.75)
+  Precision: 0.0000
+  F1       : 0.0000
+  Confusion Matrix: TN=13 FP=4 FN=5 TP=0
+
+  District                    Actual  Predicted    Prob   Status
+  -----------------------------------------------------------------
+  Alipurduar                       1          0   0.202 ✗ MISSED
+  Bankura                          0          1   0.507 ✗ FALSE+
+  Birbhum                          0          0   0.284        ✓
+  Cooch Behar                      1          0   0.208 ✗ MISSED
+  Dakshin Dinajpur                 0          0   0.269        ✓
+  Darjeeling                       1          0   0.016 ✗ MISSED
+  Hooghly                          0          1   0.550 ✗ FALSE+
+  Howrah                           0          1   0.516 ✗ FALSE+
+  Jalpaiguri                       1          0   0.289 ✗ MISSED
+  Jhargram                         0          0   0.276        ✓
+  Kalimpong                        1          0   0.022 ✗ MISSED
+  Malda                            0          0   0.418        ✓
+  Murshidabad                      0          0   0.256        ✓
+  Nadia                            0          0   0.417        ✓
+  North 24 Parganas                0          0   0.406        ✓
+  Paschim Bardhaman                0          0   0.191        ✓
+  Paschim Medinipur                0          1   0.551 ✗ FALSE+
+  Purba Bardhaman                  0          0   0.283        ✓
+  Purba Medinipur                  0          0   0.478        ✓
+  Purulia                          0          0   0.176        ✓
+  South 24 Parganas                0          0   0.386        ✓
+  Uttar Dinajpur                   0          0   0.231        ✓
+
+  Districts correct: 13/22
+  Missed floods    : Alipurduar, Cooch Behar, Darjeeling, Jalpaiguri, Kalimpong
+  False alarms     : Bankura, Hooghly, Howrah, Paschim Medinipur
+
+  Expected flood=1 districts:
+    Jalpaiguri: predicted=0  ✗ MISSED
+    Cooch Behar: predicted=0  ✗ MISSED
+    Alipurduar: predicted=0  ✗ MISSED
+    Darjeeling: predicted=0  ✗ MISSED
+
+  Verdict: 0/4 expected flood districts correctly flagged  ✗ NEEDS RETRAINING
+
+=================================================================
+EVENT: September 2024 — BoB depression → 13 WB districts
+=================================================================
+  Accuracy : 0.5455
+  Recall   : 0.7500  (target: > 0.75)
+  Precision: 0.5625
+  F1       : 0.6429
+  Confusion Matrix: TN=3 FP=7 FN=3 TP=9
+
+  District                    Actual  Predicted    Prob   Status
+  -----------------------------------------------------------------
+  Alipurduar                       0          1   0.822 ✗ FALSE+
+  Bankura                          1          0   0.387 ✗ MISSED
+  Birbhum                          1          1   0.777        ✓
+  Cooch Behar                      0          1   0.859 ✗ FALSE+
+  Dakshin Dinajpur                 0          1   0.913 ✗ FALSE+
+  Darjeeling                       0          0   0.056        ✓
+  Hooghly                          1          1   0.824        ✓
+  Howrah                           1          1   0.780        ✓
+  Jalpaiguri                       0          1   0.766 ✗ FALSE+
+  Jhargram                         1          0   0.113 ✗ MISSED
+  Kalimpong                        0          0   0.051        ✓
+  Malda                            0          1   0.885 ✗ FALSE+
+  Murshidabad                      1          1   0.850        ✓
+  Nadia                            1          1   0.796        ✓
+  North 24 Parganas                1          1   0.714        ✓
+  Paschim Bardhaman                0          0   0.139        ✓
+  Paschim Medinipur                1          1   0.847        ✓
+  Purba Bardhaman                  1          1   0.820        ✓
+  Purba Medinipur                  1          1   0.794        ✓
+  Purulia                          1          0   0.022 ✗ MISSED
+  South 24 Parganas                0          1   0.747 ✗ FALSE+
+  Uttar Dinajpur                   0          1   0.795 ✗ FALSE+
+
+  Districts correct: 12/22
+  Missed floods    : Bankura, Jhargram, Purulia
+  False alarms     : Alipurduar, Cooch Behar, Dakshin Dinajpur, Jalpaiguri, Malda, South 24 Parganas, Uttar Dinajpur
+
+  Expected flood=1 districts:
+    Howrah: predicted=1  ✓
+    Hooghly: predicted=1  ✓
+    Paschim Medinipur: predicted=1  ✓
+    Purba Medinipur: predicted=1  ✓
+    Murshidabad: predicted=1  ✓
+    Nadia: predicted=1  ✓
+    North 24 Parganas: predicted=1  ✓
+    Bankura: predicted=0  ✗ MISSED
+    Birbhum: predicted=1  ✓
+    Jhargram: predicted=0  ✗ MISSED
+    Purba Bardhaman: predicted=1  ✓
+    South 24 Parganas: predicted=1  ✓
+    Kolkata: not in dataset
+
+  Verdict: 10/13 expected flood districts correctly flagged  ✓ PASS

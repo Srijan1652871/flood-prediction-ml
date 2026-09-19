@@ -1,0 +1,57 @@
+/* RawDataAccordion.module.css */
+
+.accordion {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.summary {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-family: var(--font-body);
+  color: var(--ink3);
+  background: var(--bg3);
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.summary:hover { color: var(--ink2); background: var(--bg4); }
+
+.summaryText { font-weight: 500; }
+
+.chevron {
+  font-size: 14px;
+  transition: transform 0.2s;
+}
+.chevron.open { transform: rotate(180deg); }
+
+.content {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: fadeIn 0.15s ease;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  border-bottom: 1px solid var(--border2);
+}
+.row:last-child { border-bottom: none; }
+
+.key { color: var(--ink3); }
+.val { color: var(--ink2); }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
