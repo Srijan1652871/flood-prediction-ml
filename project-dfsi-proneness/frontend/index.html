@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Flood Proneness Lookup</title>
+	<style>
+		:root { --bg: #f5f7fa; --card: #fff; --border: #dfe3ea; --text: #1c2430; --muted: #667085; --blue: #2563eb; --red: #c0392b; --amber: #c98a1a; --green: #1a9c5d; }
+		* { box-sizing: border-box; }
+		body { margin: 0; padding: 24px 16px 60px; background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", sans-serif; }
+		.wrap { max-width: 640px; margin: auto; }
+		h1 { font-size: 22px; margin: 0 0 4px; }
+		.subtitle, .hint, .empty-note, #serverStatus { color: var(--muted); font-size: 13px; }
+		.subtitle { margin-bottom: 20px; }
+		.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+		.row { display: flex; gap: 12px; margin-bottom: 14px; }
+		.row > div { flex: 1; }
+		label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+		input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+		button { width: 100%; padding: 11px 18px; border: 0; border-radius: 6px; background: var(--blue); color: white; font-size: 14px; font-weight: 600; cursor: pointer; }
+		button:disabled { opacity: .5; cursor: not-allowed; }
+		.hint { margin-top: 6px; font-size: 12px; }
+		.result-label { margin-bottom: 4px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+		.result-value { margin-bottom: 14px; font-size: 16px; font-weight: 600; }
+		.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; color: white; font-size: 12px; font-weight: 700; }
+		.badge-high { background: var(--red); } .badge-moderate { background: var(--amber); } .badge-low { background: var(--green); } .badge-unknown { background: #9aa3af; }
+		.error-box { padding: 12px 14px; border: 1px solid #f3c1bb; border-radius: 8px; background: #fdecea; color: var(--red); font-size: 14px; }
+		table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; } th { color: var(--muted); }
+		.status-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--green); } .status-dot.down { background: var(--red); }
+		@media (max-width: 480px) { .row { flex-direction: column; } }
+	</style>
+</head>
+<body>
+	<main class="wrap">
+		<h1>Flood Proneness Lookup</h1>
+		<div class="subtitle">District Flood Susceptibility Index (DFSI): long-term structural vulnerability, not a live risk score.</div>
+		<div id="serverStatus"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking server...</span></div>
+		<section class="card">
+			<div class="row">
+				<div><label for="lat">Latitude</label><input id="lat" type="number" step="0.0001" value="24.8949"></div>
+				<div><label for="lon">Longitude</label><input id="lon" type="number" step="0.0001" value="87.9756"></div>
+			</div>
+			<button id="checkBtn">Check Proneness</button>
+			<div class="hint">Default coordinates are inside Murshidabad, West Bengal.</div>
+		</section>
+		<div id="results"></div>
+	</main>
+	<script>
+		const latInput = document.getElementById("lat");
+		const lonInput = document.getElementById("lon");
+		const checkBtn = document.getElementById("checkBtn");
+		const results = document.getElementById("results");
+		const statusDot = document.getElementById("statusDot");
+		const statusText = document.getElementById("statusText");
+
+		function esc(value) {
+			const node = document.createElement("span");
+			node.textContent = value ?? "";
+			return node.innerHTML;
+		}
+		function badgeClass(label) {
+			return { "HIGHLY PRONE": "badge-high", "MODERATELY PRONE": "badge-moderate", "LOW PRONE": "badge-low" }[label] || "badge-unknown";
+		}
+		function renderDams(dams) {
+			if (!dams || !dams.length) return '<div class="empty-note">No dams found within the search radius.</div>';
+			return `<table><thead><tr><th>Dam</th><th>Distance</th><th>Usage</th><th>Condition</th></tr></thead><tbody>${dams.map(d => `<tr><td>${esc(d.name || "Unknown")}</td><td>${d.distance_km} km</td><td>${esc(d.main_usage || "-")}</td><td>${esc(d.condition || "-")}${d.is_poor_condition ? " (poor)" : ""}</td></tr>`).join("")}</tbody></table>`;
+		}
+		function renderResult(data) {
+			if (!data.resolved) { results.innerHTML = `<div class="card"><div class="error-box">${esc(data.message || "Location could not be resolved.")}</div></div>`; return; }
+			const impact = data.flood_impact;
+			results.innerHTML = `<div class="card"><div class="result-label">Location</div><div class="result-value">${esc(data.district)}, ${esc(data.state)}</div><div class="result-label">DFSI Score</div><div class="result-value">${data.dfsi_score == null ? "N/A" : Number(data.dfsi_score).toFixed(2)} <span class="badge ${badgeClass(data.proneness_label)}">${esc(data.proneness_label)}</span></div><div class="result-label">Recommendation</div><div class="result-value">${esc(data.recommendation)}</div><div class="result-label">Historical Flood Events on Record</div><div class="result-value">${data.historical_event_count}</div><div class="result-label">Historical Impact</div><div class="result-value">${impact ? `Fatalities: ${impact.total_fatalities ?? "-"} | Injuries: ${impact.total_injuries ?? "-"} | Avg. duration: ${impact.mean_flood_duration_days ?? "-"} days` : "No district-level impact record found."}</div></div><div class="card"><div class="result-label">Nearby Dams (within 50 km)</div>${renderDams(data.nearby_dams)}</div>`;
+		}
+		async function checkHealth() {
+			try { const response = await fetch("/api/health"); if (!response.ok) throw Error(); const data = await response.json(); statusText.textContent = `Server online - ${data.districts_loaded} districts indexed`; }
+			catch { statusDot.classList.add("down"); statusText.textContent = "Server unreachable - is backend/app.py running?"; }
+		}
+		async function runCheck() {
+			const lat = Number.parseFloat(latInput.value), lon = Number.parseFloat(lonInput.value);
+			if (Number.isNaN(lat) || Number.isNaN(lon)) { results.innerHTML = '<div class="card"><div class="error-box">Enter valid numeric latitude and longitude.</div></div>'; return; }
+			checkBtn.disabled = true; checkBtn.textContent = "Checking...";
+			try { const response = await fetch(`/api/flood-proneness?lat=${lat}&lon=${lon}`); const data = await response.json(); if (!response.ok) throw Error(data.error || "Request failed."); renderResult(data); }
+			catch (error) { results.innerHTML = `<div class="card"><div class="error-box">${esc(error.message || "Could not reach the server.")}</div></div>`; }
+			finally { checkBtn.disabled = false; checkBtn.textContent = "Check Proneness"; }
+		}
+		checkBtn.addEventListener("click", runCheck);
+		checkHealth();
+	</script>
+</body>
+</html>

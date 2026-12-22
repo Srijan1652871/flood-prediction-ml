@@ -1,0 +1,4 @@
+year,true_water_pct,predicted_extent_pct,iou
+2022,2.1,0.0,0.096
+2023,0.0,0.0,1.0
+2024,0.0,0.0,1.0

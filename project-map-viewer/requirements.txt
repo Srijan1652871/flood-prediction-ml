@@ -1,0 +1,5 @@
+Flask==3.0.3
+geopandas==0.14.4
+pandas==2.2.2
+shapely==2.0.4
+python-dotenv==1.0.1

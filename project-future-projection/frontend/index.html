@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WB Future Flood Risk Projection</title>
+<style>
+  :root { --bg:#f5f7fa; --card-bg:#fff; --border:#dfe3ea; --text:#1c2430; --text-muted:#667085;
+          --blue:#2563eb; --green:#1a9c5d; --amber:#c98a1a; --red:#c0392b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:24px 16px 60px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  h1 { font-size:22px; margin-bottom:4px; }
+  .subtitle { color:var(--text-muted); font-size:14px; margin-bottom:20px; }
+  .card { background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:16px; }
+  label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .row { display:flex; gap:12px; margin-bottom:14px; } .row > div { flex:1; }
+  input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; }
+  button { background:var(--blue); color:white; border:none; padding:11px 18px; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer; width:100%; }
+  button:disabled { opacity:0.5; cursor:not-allowed; }
+  .compare-row { display:flex; gap:14px; }
+  .compare-col { flex:1; }
+  .compare-title { font-size:12px; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); margin-bottom:8px; }
+  .score-num { font-size:34px; font-weight:700; }
+  .badge { display:inline-block; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; color:white; margin-left:6px; }
+  .badge-HIGH{background:var(--red);} .badge-MODERATE{background:var(--amber);} .badge-LOW{background:var(--green);}
+  .bar-label { display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-bottom:3px; }
+  .bar-track { background:#eef1f5; border-radius:5px; height:8px; margin-bottom:10px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:5px; }
+  .section-title { font-size:12px; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); margin:4px 0 10px; }
+  .error-box { background:#fdecea; border:1px solid #f3c1bb; color:var(--red); padding:12px 14px; border-radius:8px; font-size:14px; }
+  .warn-box { background:#fff8e6; border:1px solid #f0d9a0; color:#8a6a1a; padding:10px 12px; border-radius:8px; font-size:12px; margin-top:10px; }
+  .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:6px; }
+  .status-dot.down { background:var(--red); }
+  #serverStatus { font-size:12px; color:var(--text-muted); margin-bottom:20px; }
+  .note { font-size:12px; color:var(--text-muted); margin-top:10px; }
+  .trend-line { font-size:13px; margin-bottom:4px; }
+  details { margin-top:8px; } summary { cursor:pointer; font-size:13px; color:var(--blue); }
+  pre { font-size:11px; background:#f5f7fa; padding:10px; border-radius:6px; overflow-x:auto; }
+  @media (max-width: 560px) { .compare-row { flex-direction: column; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Future Flood Risk Projection</h1>
+  <div class="subtitle">Same WB model as project-wb-risk-model, wrapped with a rainfall-trend scaling layer. Only rainfall is projected — see the note below each result.</div>
+  <div id="serverStatus"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking server…</span></div>
+
+  <div class="card">
+    <div class="row">
+      <div><label>Latitude</label><input type="number" id="lat" step="0.0001" value="25.0000"></div>
+      <div><label>Longitude</label><input type="number" id="lon" step="0.0001" value="88.1333"></div>
+      <div><label>Years Ahead</label>
+        <select id="yearsAhead">
+          <option value="1">1 year</option>
+          <option value="2">2 years</option>
+          <option value="3">3 years</option>
+        </select>
+      </div>
+    </div>
+    <button id="checkBtn">Compare Current vs. Projected</button>
+    <div class="note">Default coordinates are near Malda, West Bengal.</div>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<script>
+  const API_BASE = "";
+  const latInput = document.getElementById("lat");
+  const lonInput = document.getElementById("lon");
+  const yearsAhead = document.getElementById("yearsAhead");
+  const checkBtn = document.getElementById("checkBtn");
+  const resultsEl = document.getElementById("results");
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+
+  async function checkHealth() {
+    try {
+      const res = await fetch(`${API_BASE}/api/health`);
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      statusDot.classList.remove("down");
+      statusText.textContent = `Server online — ${data.districts_with_baseline} district baselines loaded (baseline year ${data.baseline_year})`;
+    } catch {
+      statusDot.classList.add("down");
+      statusText.textContent = "Server unreachable — is backend/app.py running?";
+    }
+  }
+
+  function factorBar(name, comp, color) {
+    const pct = comp.max > 0 ? (comp.score / comp.max) * 100 : 0;
+    return `<div class="bar-label"><span>${name}</span><span>${comp.score}/${comp.max}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>`;
+  }
+
+  function scoreColumn(title, block) {
+    const cf = block.contributing_factors;
+    return `
+      <div class="compare-col">
+        <div class="compare-title">${title}</div>
+        <div><span class="score-num">${block.risk_score}</span><span class="badge badge-${block.risk_label}">${block.risk_label}</span></div>
+        <div class="note" style="margin:6px 0 12px;">Rain (7d): ${block.rain_sum_7d}mm · Model P(flood): ${(block.wb_model.flood_probability * 100).toFixed(1)}%</div>
+        ${factorBar("Terrain", cf.terrain, "#8b5cf6")}
+        ${factorBar("Hydrological", cf.hydrological, "#2563eb")}
+        ${factorBar("Atmospheric", cf.atmospheric, "#0891b2")}
+      </div>
+    `;
+  }
+
+  function renderResult(data) {
+    if (!data.resolved) {
+      resultsEl.innerHTML = `<div class="card"><div class="error-box">${data.message}</div></div>`;
+      return;
+    }
+
+    const t = data.trend;
+    const clampNote = t.trend_ratio_was_clamped
+      ? ` (clamped from a more extreme raw value — see README for why)`
+      : "";
+
+    resultsEl.innerHTML = `
+      <div class="card">
+        <div class="section-title">${data.district}, West Bengal — ${data.baseline_year} → ${data.target_year} (${data.years_ahead} year${data.years_ahead > 1 ? "s" : ""} ahead)</div>
+        <div class="trend-line">Trend: ${t.slope_mm_per_year} mm/year (R² = ${t.r_squared}) · applied ratio: ${t.trend_ratio_applied}×${clampNote}</div>
+        <div class="compare-row" style="margin-top:14px;">
+          ${scoreColumn(`Current (${data.current_date_used})`, data.current)}
+          ${scoreColumn(`Projected (${data.target_year})`, data.projected)}
+        </div>
+        ${data.current_date_is_proxy ? `<div class="warn-box">Current score uses ${data.current_date_used} as a data proxy — no real rainfall grid exists for today's actual date.</div>` : ""}
+      </div>
+
+      <div class="card">
+        <div class="note">${data.note}</div>
+      </div>
+
+      <div class="card">
+        <details><summary>View raw inputs</summary><pre>${JSON.stringify(data.raw_inputs, null, 2)}</pre></details>
+        ${data.warnings.length > 0 ? `<div class="warn-box">Rainfall data gaps: ${data.warnings.join("; ")}</div>` : ""}
+      </div>
+    `;
+  }
+
+  async function runCheck() {
+    const lat = parseFloat(latInput.value), lon = parseFloat(lonInput.value);
+    const years = parseInt(yearsAhead.value, 10);
+    if (Number.isNaN(lat) || Number.isNaN(lon)) {
+      resultsEl.innerHTML = `<div class="card"><div class="error-box">Enter valid numeric latitude and longitude.</div></div>`;
+      return;
+    }
+    checkBtn.disabled = true; checkBtn.textContent = "Comparing…";
+    resultsEl.innerHTML = `<div class="card">Loading…</div>`;
+    try {
+      const res = await fetch(`${API_BASE}/api/future-risk?lat=${lat}&lon=${lon}&years_ahead=${years}`);
+      const data = await res.json();
+      if (!res.ok) resultsEl.innerHTML = `<div class="card"><div class="error-box">${data.error || "Request failed."}</div></div>`;
+      else renderResult(data);
+    } catch {
+      resultsEl.innerHTML = `<div class="card"><div class="error-box">Could not reach the server. Is backend/app.py running on port 5007?</div></div>`;
+    } finally {
+      checkBtn.disabled = false; checkBtn.textContent = "Compare Current vs. Projected";
+    }
+  }
+
+  checkBtn.addEventListener("click", runCheck);
+  checkHealth();
+</script>
+</body>
+</html>

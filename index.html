@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DFSI Flood Prediction Platform</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card-bg: #ffffff;
+      --border: #dfe3ea;
+      --border-hover: #c8d0dd;
+      --text: #1c2430;
+      --text-muted: #667085;
+      --text-subtle: #8a94a6;
+      --blue: #2563eb;
+      --blue-light: #eff4ff;
+      --blue-hover: #1d4ed8;
+      --green: #1a9c5d;
+      --green-light: #eaf8f1;
+      --amber: #c98a1a;
+      --amber-light: #fef7ec;
+      --red: #c0392b;
+      --red-light: #fdecea;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* -------------------------------------------------------------
+       Top Navigation Bar
+       ------------------------------------------------------------- */
+    header {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--blue-light);
+      color: var(--blue);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cluster-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+    }
+
+    .cluster-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .status-dot.pulsing {
+      box-shadow: 0 0 0 0 rgba(26, 156, 93, 0.4);
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.down {
+      background: var(--red);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(26, 156, 93, 0.6); }
+      70% { box-shadow: 0 0 0 6px rgba(26, 156, 93, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(26, 156, 93, 0); }
+    }
+
+    /* -------------------------------------------------------------
+       Tab Bar
+       ------------------------------------------------------------- */
+    .tab-nav-wrapper {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      flex-shrink: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    .tab-btn.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+      background: #f8fafc;
+    }
+
+    /* -------------------------------------------------------------
+       Main Content View Area
+       ------------------------------------------------------------- */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* -------------------------------------------------------------
+       Feature Toolbar
+       ------------------------------------------------------------- */
+    .feature-toolbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .feature-title {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:hover {
+      background: #f8fafc;
+      border-color: var(--border-hover);
+      color: var(--blue);
+    }
+
+    .btn-action.primary {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .btn-action.primary:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+      color: #ffffff;
+    }
+
+    .iframe-container {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: var(--bg);
+    }
+
+    iframe.feature-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+
+    /* -------------------------------------------------------------
+       Error / Offline State View
+       ------------------------------------------------------------- */
+    .offline-view {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .error-card {
+      background: var(--red-light);
+      border: 1px solid #f3c1bb;
+      color: var(--red);
+      padding: 18px 32px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* -------------------------------------------------------------
+       Catalog (Reserved) Feature View
+       ------------------------------------------------------------- */
+    .catalog-view {
+      flex: 1;
+      padding: 32px 24px;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    .catalog-container {
+      max-width: 860px;
+      width: 100%;
+    }
+
+    .catalog-header {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .catalog-header h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .catalog-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .spec-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .spec-card h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .spec-card .val {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       TOP HEADER
+       ============================================================ -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🌊</div>
+      <div class="brand-text">
+        <h1>DFSI Flood Prediction & Disaster Intelligence Platform</h1>
+        <p>Integrated Geospatial Analytics, Remote Sensing & Environmental Machine Learning</p>
+      </div>
+    </div>
+
+    <div class="cluster-status">
+      <div class="cluster-pill">
+        <span class="status-dot pulsing" id="globalStatusDot"></span>
+        <span id="globalStatusText">Checking connection…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       THE 7 FEATURE TABS NAVIGATION
+       ============================================================ -->
+  <div class="tab-nav-wrapper">
+    <div class="tab-bar">
+      <!-- 4 Connected Features -->
+      <button class="tab-btn active" onclick="switchTab('map-viewer')">
+        <span>🗺️</span> Flood Map Viewer
+      </button>
+
+      <button class="tab-btn" onclick="switchTab('wb-risk-model')">
+        <span>🧠</span> WB Risk Model
+      </button>
+
+      <button class="tab-btn" onclick="switchTab('rainfall-history')">
+        <span>🌧️</span> Rainfall History
+      </button>
+
+      <button class="tab-btn" onclick="switchTab('image-segmentation')">
+        <span>🛰️</span> Image Segmentation
+      </button>
+
+      <!-- 3 Catalog Features -->
+      <button class="tab-btn" onclick="switchTab('dfsi-proneness')">
+        <span>📍</span> DFSI Proneness
+      </button>
+
+      <button class="tab-btn" onclick="switchTab('panindia-risk-model')">
+        <span>🇮🇳</span> Pan-India Risk Model
+      </button>
+
+      <button class="tab-btn" onclick="switchTab('future-projection')">
+        <span>📈</span> Future Climate Projection
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TAB PANELS (VIEWPORTS)
+       ============================================================ -->
+  <main>
+
+    <!-- ----------------------------------------------------------
+         TAB 1: Map Viewer (Connected)
+         ---------------------------------------------------------- -->
+    <div class="tab-panel active" id="panel-map-viewer">
+      <div class="feature-toolbar">
+        <div class="toolbar-left">
+          <span class="feature-title"><span>🗺️</span> Interactive Geospatial Map Viewer</span>
+          <span class="status-dot" id="dot-map-viewer"></span>
+          <span id="text-map-viewer">Checking server…</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-action" onclick="reloadFrame('frame-map-viewer')">⟳ Reload</button>
+          <a class="btn-action primary" id="link-map-viewer" href="#" target="_blank">Open in New Tab ↗</a>
+        </div>
+      </div>
+
+      <div class="iframe-container" id="container-map-viewer">
+        <iframe class="feature-frame" id="frame-map-viewer" src="about:blank"></iframe>
+      </div>
+
+      <div class="offline-view" id="offline-map-viewer" style="display: none;">
+        <div class="error-card">
+          <span class="status-dot down"></span>
+          <span>Server not connected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------------------------
+         TAB 2: WB Risk Model (Connected)
+         ---------------------------------------------------------- -->
+    <div class="tab-panel" id="panel-wb-risk-model">
+      <div class="feature-toolbar">
+        <div class="toolbar-left">
+          <span class="feature-title"><span>🧠</span> West Bengal District Risk Engine & ML Classifier</span>
+          <span class="status-dot" id="dot-wb-risk-model"></span>
+          <span id="text-wb-risk-model">Checking server…</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-action" onclick="reloadFrame('frame-wb-risk-model')">⟳ Reload</button>
+          <a class="btn-action primary" id="link-wb-risk-model" href="#" target="_blank">Open in New Tab ↗</a>
+        </div>
+      </div>
+
+      <div class="iframe-container" id="container-wb-risk-model">
+        <iframe class="feature-frame" id="frame-wb-risk-model" src="about:blank"></iframe>
+      </div>
+
+      <div class="offline-view" id="offline-wb-risk-model" style="display: none;">
+        <div class="error-card">
+          <span class="status-dot down"></span>
+          <span>Server not connected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------------------------
+         TAB 3: Rainfall History (Connected)
+         ---------------------------------------------------------- -->
+    <div class="tab-panel" id="panel-rainfall-history">
+      <div class="feature-toolbar">
+        <div class="toolbar-left">
+          <span class="feature-title"><span>🌧️</span> 7-Year Monsoon Rainfall Slicer & Anomaly Analyzer</span>
+          <span class="status-dot" id="dot-rainfall-history"></span>
+          <span id="text-rainfall-history">Checking server…</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-action" onclick="reloadFrame('frame-rainfall-history')">⟳ Reload</button>
+          <a class="btn-action primary" id="link-rainfall-history" href="#" target="_blank">Open in New Tab ↗</a>
+        </div>
+      </div>
+
+      <div class="iframe-container" id="container-rainfall-history">
+        <iframe class="feature-frame" id="frame-rainfall-history" src="about:blank"></iframe>
+      </div>
+
+      <div class="offline-view" id="offline-rainfall-history" style="display: none;">
+        <div class="error-card">
+          <span class="status-dot down"></span>
+          <span>Server not connected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------------------------
+         TAB 4: Image Segmentation (Connected)
+         ---------------------------------------------------------- -->
+    <div class="tab-panel" id="panel-image-segmentation">
+      <div class="feature-toolbar">
+        <div class="toolbar-left">
+          <span class="feature-title"><span>🛰️</span> Computer Vision Flood Water Image Segmentation</span>
+          <span class="status-dot" id="dot-image-segmentation"></span>
+          <span id="text-image-segmentation">Checking server…</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-action" onclick="reloadFrame('frame-image-segmentation')">⟳ Reload</button>
+          <a class="btn-action primary" id="link-image-segmentation" href="#" target="_blank">Open in New Tab ↗</a>
+        </div>
+      </div>
+
+      <div class="iframe-container" id="container-image-segmentation">
+        <iframe class="feature-frame" id="frame-image-segmentation" src="about:blank"></iframe>
+      </div>
+
+      <div class="offline-view" id="offline-image-segmentation" style="display: none;">
+        <div class="error-card">
+          <span class="status-dot down"></span>
+          <span>Server not connected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------------------------
+         TAB 5: DFSI Proneness (Catalog)
+         ---------------------------------------------------------- -->
+    <div class="tab-panel" id="panel-dfsi-proneness">
+      <div class="catalog-view">
+        <div class="catalog-container">
+          <div class="catalog-header">
+            <h2><span>📍</span> District Flood Severity Index (DFSI) Proneness</h2>
+            <p>Spatial point-in-polygon resolution covering 641 Indian districts. Computes baseline long-term flood vulnerability labels, historical casualty impacts, and identifies dams within a 50 km radius using Haversine distance.</p>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-card">
+              <h3>Computation Mode</h3>
+              <div class="val">Deterministic GIS Lookup</div>
+            </div>
+            <div class="spec-card">
+              <h3>Geographic Scope</h3>
+              <div class="val">All 641 Districts of India</div>
+            </div>
+            <div class="spec-card">
+              <h3>Input Coordinates</h3>
+              <div class="val">Latitude, Longitude</div>
+            </div>
+            <div class="spec-card">
+              <h3>Hazard Radii</h3>
+              <div class="val">50 km Dam Proximity</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------------------------
+         TAB 6: Pan-India Risk Model (Catalog)
+         ---------------------------------------------------------- -->
+    <div class="tab-panel" id="panel-panindia-risk-model">
+      <div class="catalog-view">
+        <div class="catalog-container">
+          <div class="catalog-header">
+            <h2><span>🇮🇳</span> Pan-India Flood Susceptibility Regressor</h2>
+            <p>National-scale flood hazard predictor combining a 3-factor physical heuristic score (Terrain, Hydrological, Atmospheric) with a trained XGBoost Regressor (400 trees) and full SHAP TreeExplainer attribution.</p>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-card">
+              <h3>ML Model</h3>
+              <div class="val">XGBRegressor (400 Trees)</div>
+            </div>
+            <div class="spec-card">
+              <h3>Geographic Scope</h3>
+              <div class="val">Pan-India (641 Districts)</div>
+            </div>
+            <div class="spec-card">
+              <h3>Elevation Fallback</h3>
+              <div class="val">DEM + Open-Elevation API</div>
+            </div>
+            <div class="spec-card">
+              <h3>Explainability</h3>
+              <div class="val">SHAP TreeExplainer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ----------------------------------------------------------
+         TAB 7: Future Climate Projection (Catalog)
+         ---------------------------------------------------------- -->
+    <div class="tab-panel" id="panel-future-projection">
+      <div class="catalog-view">
+        <div class="catalog-container">
+          <div class="catalog-header">
+            <h2><span>📈</span> Near-Future (1–3 Year) Climate Trend Risk Projector</h2>
+            <p>Computes district-level linear regression trends from 7 years of IMD monsoon data (2018–2024). Scales dynamic hydrological features while keeping physical terrain invariants constant to project near-future risk.</p>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-card">
+              <h3>Projection Window</h3>
+              <div class="val">Baseline 2024 + 1, 2, or 3 Years</div>
+            </div>
+            <div class="spec-card">
+              <h3>Geographic Scope</h3>
+              <div class="val">West Bengal Districts</div>
+            </div>
+            <div class="spec-card">
+              <h3>Trend Multiplier</h3>
+              <div class="val">Clamped Ratio [0.5, 2.5]</div>
+            </div>
+            <div class="spec-card">
+              <h3>Predictive Engine</h3>
+              <div class="val">RandomForest + Trend Scaling</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ============================================================
+       CONTROLLER JAVASCRIPT
+       ============================================================ -->
+  <script>
+    // Configuration of the 4 active connected services
+    const CONNECTED_FEATURES = {
+      "map-viewer": { port: 5003, name: "Flood Map Viewer" },
+      "wb-risk-model": { port: 5004, name: "WB Risk Model" },
+      "rainfall-history": { port: 5002, name: "Rainfall History" },
+      "image-segmentation": { port: 5006, name: "Image Segmentation" }
+    };
+
+    let currentTabId = "map-viewer";
+    const statusCache = {};
+
+    // Tab Switching Logic
+    function switchTab(tabId) {
+      currentTabId = tabId;
+
+      // Update button active state
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.remove("active");
+      });
+      event.currentTarget.classList.add("active");
+
+      // Update panel visibility
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.remove("active");
+      });
+      const activePanel = document.getElementById("panel-" + tabId);
+      if (activePanel) {
+        activePanel.classList.add("active");
+      }
+
+      // If it's one of the 4 connected features, trigger check & auto-open
+      if (CONNECTED_FEATURES[tabId]) {
+        checkAndLoad(tabId, CONNECTED_FEATURES[tabId].port);
+      }
+    }
+
+    // Health check and auto-embed loader
+    async function checkAndLoad(featureKey, port) {
+      const dotEl = document.getElementById(`dot-${featureKey}`);
+      const textEl = document.getElementById(`text-${featureKey}`);
+      const containerEl = document.getElementById(`container-${featureKey}`);
+      const offlineEl = document.getElementById(`offline-${featureKey}`);
+      const frameEl = document.getElementById(`frame-${featureKey}`);
+      const targetUrl = `http://localhost:${port}`;
+
+      if (textEl) textEl.textContent = "Checking server…";
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+        const res = await fetch(`${targetUrl}/api/health`, {
+          signal: controller.signal,
+          mode: "cors"
+        });
+        clearTimeout(timeoutId);
+
+        if (res.ok) {
+          // Backend is running!
+          statusCache[featureKey] = true;
+          if (dotEl) { dotEl.className = "status-dot pulsing"; }
+          if (textEl) { textEl.textContent = "Server connected"; }
+          if (offlineEl) offlineEl.style.display = "none";
+          if (containerEl) containerEl.style.display = "block";
+
+          const linkEl = document.getElementById(`link-${featureKey}`);
+          if (linkEl) linkEl.href = targetUrl;
+
+          // Auto-load into iframe if not already loaded
+          if (frameEl && (frameEl.src === "about:blank" || frameEl.src === "")) {
+            frameEl.src = targetUrl;
+          }
+        } else {
+          throw new Error("Bad status: " + res.status);
+        }
+      } catch (err) {
+        // Backend is offline
+        statusCache[featureKey] = false;
+        if (dotEl) { dotEl.className = "status-dot down"; }
+        if (textEl) { textEl.textContent = "Server not connected"; }
+        if (containerEl) containerEl.style.display = "none";
+        if (offlineEl) offlineEl.style.display = "flex";
+      }
+
+      updateGlobalStatus();
+    }
+
+    function reloadFrame(frameId) {
+      const frame = document.getElementById(frameId);
+      if (frame && frame.src !== "about:blank") {
+        frame.src = frame.src;
+      }
+    }
+
+    function updateGlobalStatus() {
+      const onlineCount = Object.values(statusCache).filter(Boolean).length;
+      const total = Object.keys(CONNECTED_FEATURES).length;
+      const globalDot = document.getElementById("globalStatusDot");
+      const globalText = document.getElementById("globalStatusText");
+
+      if (onlineCount > 0) {
+        globalDot.className = "status-dot pulsing";
+        globalText.textContent = `${onlineCount} of ${total} Core Services Connected`;
+      } else {
+        globalDot.className = "status-dot down";
+        globalText.textContent = "Server not connected";
+      }
+    }
+
+    // Auto-probe all 4 connected backends on startup and start first tab
+    window.addEventListener("DOMContentLoaded", () => {
+      // Check all 4 connected features in background
+      Object.entries(CONNECTED_FEATURES).forEach(([key, info]) => {
+        checkAndLoad(key, info.port);
+      });
+
+      // Poll every 5 seconds for status updates
+      setInterval(() => {
+        if (CONNECTED_FEATURES[currentTabId]) {
+          checkAndLoad(currentTabId, CONNECTED_FEATURES[currentTabId].port);
+        }
+      }, 5000);
+    });
+  </script>
+</body>
+</html>

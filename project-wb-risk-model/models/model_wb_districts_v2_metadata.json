@@ -1,0 +1,27 @@
+{
+  "algorithm": "RandomForestClassifier",
+  "n_estimators": 300,
+  "class_weight": "balanced",
+  "feature_columns": [
+    "district_enc",
+    "year",
+    "month",
+    "elevation",
+    "dfsi_score",
+    "rain_lag_t1",
+    "rain_lag_t3",
+    "rain_lag_t7",
+    "rain_sum_3d",
+    "rain_sum_7d",
+    "rain_sum_14d"
+  ],
+  "training_rows": 700,
+  "training_positive_rows": 46,
+  "internal_split_metrics": {
+    "internal_split_accuracy": 0.95,
+    "internal_split_precision": 1.0,
+    "internal_split_recall": 0.2222,
+    "internal_split_f1": 0.3636
+  },
+  "note": "internal_split_metrics is a sanity check on a random 80/20 split of the SAME distribution the model trained on -- NOT a substitute for validate_wb_model.py's evaluation against the independent 2025 holdout."
+}

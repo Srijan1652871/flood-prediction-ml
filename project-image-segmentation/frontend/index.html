@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flood Image Segmentation</title>
+  <style>
+    :root { --bg:#f5f7fa; --card-bg:#fff; --border:#dfe3ea; --text:#1c2430; --text-muted:#667085;
+            --blue:#2563eb; --green:#1a9c5d; --amber:#c98a1a; --red:#c0392b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:24px 16px 60px; }
+    .wrap { max-width:640px; margin:0 auto; }
+    h1 { font-size:22px; margin-bottom:4px; }
+    .subtitle { color:var(--text-muted); font-size:14px; margin-bottom:20px; }
+    .card { background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:16px; }
+    #dropZone {
+      border: 2px dashed var(--border); border-radius:10px; padding:40px 20px; text-align:center;
+      color:var(--text-muted); cursor:pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    #dropZone.dragover { border-color:var(--blue); background:#eff4ff; }
+    #dropZone .icon { font-size:32px; margin-bottom:8px; }
+    #fileInput { display:none; }
+    .result-label { font-size:12px; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); margin-bottom:4px; }
+    .result-value { font-size:20px; font-weight:700; margin-bottom:14px; }
+    .badge { display:inline-block; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:700; color:white; }
+    .badge-HIGH{background:var(--red);} .badge-MODERATE{background:var(--amber);}
+    .badge-LOW{background:#2563eb;} .badge-MINIMAL{background:var(--green);}
+    img.overlay { width:100%; border-radius:8px; margin-top:10px; border:1px solid var(--border); }
+    .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:6px; }
+    .status-dot.down { background:var(--red); }
+    #serverStatus { font-size:12px; color:var(--text-muted); margin-bottom:20px; }
+    .error-box { background:#fdecea; border:1px solid #f3c1bb; color:var(--red); padding:12px 14px; border-radius:8px; font-size:14px; }
+    .empty-note { color:var(--text-muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Flood Image Segmentation</h1>
+    <div class="subtitle">Deterministic OpenCV HSV water detection — no lat/lon, no trained model.</div>
+    <div id="serverStatus"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking server…</span></div>
+
+    <div class="card">
+      <div id="dropZone">
+        <div class="icon">📷</div>
+        <div>Drag & drop a drone or satellite image here, or click to select</div>
+        <div style="font-size:11px;margin-top:6px;">.jpg, .png, .tif — max 10MB</div>
+      </div>
+      <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.tif,.tiff">
+    </div>
+
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const API_BASE = "";
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const resultsEl = document.getElementById("results");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+
+    async function checkHealth() {
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (!res.ok) throw new Error();
+        statusDot.classList.remove("down");
+        statusText.textContent = "Server online";
+      } catch {
+        statusDot.classList.add("down");
+        statusText.textContent = "Server unreachable — is backend/app.py running?";
+      }
+    }
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) processImage(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length > 0) processImage(fileInput.files[0]);
+    });
+
+    async function processImage(file) {
+      resultsEl.innerHTML = `<div class="card"><div class="empty-note">Processing…</div></div>`;
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/image-process`, { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          resultsEl.innerHTML = `<div class="card"><div class="error-box">${data.error || "Processing failed."}</div></div>`;
+          return;
+        }
+        resultsEl.innerHTML = `
+          <div class="card">
+            <div class="result-label">Flood Extent Detected</div>
+            <div class="result-value">${data.flood_extent_pct}% &nbsp; <span class="badge badge-${data.risk_rating}">${data.risk_rating}</span></div>
+            <div class="result-label">Water Pixels / Total</div>
+            <div class="result-value" style="font-size:14px;font-weight:400;">${data.water_pixels.toLocaleString()} / ${data.total_pixels.toLocaleString()} (${data.contour_count} region${data.contour_count === 1 ? "" : "s"} detected)</div>
+            <div class="result-label">Annotated Overlay</div>
+            <img class="overlay" src="data:image/png;base64,${data.overlay_image_base64}" alt="Segmentation overlay">
+          </div>
+        `;
+      } catch (e) {
+        resultsEl.innerHTML = `<div class="card"><div class="error-box">Could not reach the server. Is backend/app.py running on port 5006?</div></div>`;
+      }
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>

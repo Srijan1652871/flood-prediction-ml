@@ -1,0 +1,6 @@
+Pan-India Model vs. India-Grounded Real-World Dataset (PROXY FEATURES)
+Rows evaluated: 10000
+ROC-AUC: 0.4983
+0.5 = no better than random. Meaningfully above 0.5 means proxy-based scoring
+ranks real flood locations riskier than non-flood ones, despite not using the
+model's true native feature space.

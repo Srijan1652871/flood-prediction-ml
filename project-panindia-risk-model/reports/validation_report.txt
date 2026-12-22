@@ -1,0 +1,12 @@
+Pan-India Regression Model Validation
+
+1) Genuine held-out split (never seen during training):
+   R^2:  0.829
+   RMSE: 0.0211
+   MAE:  0.0169
+
+2) Kaggle official test.csv (NO local score possible -- labels are hidden):
+   Predictions generated for 745305 rows.
+   Prediction range: [0.327, 0.729], mean 0.505
+   Submission file written to C:\Users\sanja\Desktop\vscode\flood-prediction-workspace\project-panindia-risk-model\reports\kaggle_submission.csv
+   Upload this to Kaggle yourself for the real score against hidden labels.

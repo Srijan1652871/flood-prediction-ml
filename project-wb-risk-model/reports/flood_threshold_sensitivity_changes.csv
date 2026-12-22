@@ -1,0 +1,57 @@
+year,threshold,threshold_percent,current_2pct_positive,threshold_positive,added_vs_2pct,removed_vs_2pct,added_districts,removed_districts
+2018,0.005,0.5,4,16,12,0,"bankura, coochbehar, dakshindinajpur, howrah, jalpaiguri, medinipurwest, murshidabad, nadia, northtwentyfourpargan, purbabardhaman, purbamedinipur, southtwentyfourpargan",
+2018,0.01,1.0,4,11,7,0,"coochbehar, dakshindinajpur, howrah, medinipurwest, murshidabad, nadia, purbamedinipur",
+2018,0.015,1.5,4,8,4,0,"medinipurwest, murshidabad, nadia, purbamedinipur",
+2018,0.02,2.0,4,4,0,0,,
+2018,0.025,2.5,4,2,0,2,,"hooghly, kolkata"
+2018,0.03,3.0,4,2,0,2,,"hooghly, kolkata"
+2018,0.05,5.0,4,1,0,3,,"hooghly, kolkata, maldah"
+2019,0.005,0.5,15,18,3,0,"alipurduar, coochbehar, jalpaiguri",
+2019,0.01,1.0,15,17,2,0,"coochbehar, jalpaiguri",
+2019,0.015,1.5,15,17,2,0,"coochbehar, jalpaiguri",
+2019,0.02,2.0,15,15,0,0,,
+2019,0.025,2.5,15,14,0,1,,northtwentyfourpargan
+2019,0.03,3.0,15,14,0,1,,northtwentyfourpargan
+2019,0.05,5.0,15,13,0,2,,"northtwentyfourpargan, uttardinajpur"
+2020,0.005,0.5,12,18,6,0,"alipurduar, bankura, dakshindinajpur, howrah, jalpaiguri, southtwentyfourpargan",
+2020,0.01,1.0,12,17,5,0,"bankura, dakshindinajpur, howrah, jalpaiguri, southtwentyfourpargan",
+2020,0.015,1.5,12,15,3,0,"bankura, dakshindinajpur, howrah",
+2020,0.02,2.0,12,12,0,0,,
+2020,0.025,2.5,12,11,0,1,,uttardinajpur
+2020,0.03,3.0,12,9,0,3,,"kolkata, northtwentyfourpargan, uttardinajpur"
+2020,0.05,5.0,12,6,0,6,,"coochbehar, kolkata, northtwentyfourpargan, purbabardhaman, purbamedinipur, uttardinajpur"
+2021,0.005,0.5,2,5,3,0,"alipurduar, coochbehar, nadia",
+2021,0.01,1.0,2,3,1,0,coochbehar,
+2021,0.015,1.5,2,3,1,0,coochbehar,
+2021,0.02,2.0,2,2,0,0,,
+2021,0.025,2.5,2,2,0,0,,
+2021,0.03,3.0,2,2,0,0,,
+2021,0.05,5.0,2,2,0,0,,
+2022,0.005,0.5,10,14,4,0,"birbhum, howrah, kolkata, uttardinajpur",
+2022,0.01,1.0,10,13,3,0,"howrah, kolkata, uttardinajpur",
+2022,0.015,1.5,10,10,0,0,,
+2022,0.02,2.0,10,10,0,0,,
+2022,0.025,2.5,10,8,0,2,,"nadia, purbabardhaman"
+2022,0.03,3.0,10,7,0,3,,"hooghly, nadia, purbabardhaman"
+2022,0.05,5.0,10,2,0,8,,"dakshindinajpur, hooghly, maldah, medinipurwest, murshidabad, nadia, northtwentyfourpargan, purbabardhaman"
+2023,0.005,0.5,0,4,4,0,"alipurduar, coochbehar, nadia, northtwentyfourpargan",
+2023,0.01,1.0,0,2,2,0,"coochbehar, northtwentyfourpargan",
+2023,0.015,1.5,0,1,1,0,coochbehar,
+2023,0.02,2.0,0,0,0,0,,
+2023,0.025,2.5,0,0,0,0,,
+2023,0.03,3.0,0,0,0,0,,
+2023,0.05,5.0,0,0,0,0,,
+2024,0.005,0.5,3,5,2,0,"alipurduar, nadia",
+2024,0.01,1.0,3,4,1,0,nadia,
+2024,0.015,1.5,3,4,1,0,nadia,
+2024,0.02,2.0,3,3,0,0,,
+2024,0.025,2.5,3,2,0,1,,coochbehar
+2024,0.03,3.0,3,2,0,1,,coochbehar
+2024,0.05,5.0,3,1,0,2,,"coochbehar, southtwentyfourpargan"
+2025,0.005,0.5,11,17,6,0,"bankura, birbhum, coochbehar, jalpaiguri, northtwentyfourpargan, southtwentyfourpargan",
+2025,0.01,1.0,11,15,4,0,"birbhum, coochbehar, jalpaiguri, northtwentyfourpargan",
+2025,0.015,1.5,11,14,3,0,"birbhum, coochbehar, northtwentyfourpargan",
+2025,0.02,2.0,11,11,0,0,,
+2025,0.025,2.5,11,9,0,2,,"dakshindinajpur, kolkata"
+2025,0.03,3.0,11,9,0,2,,"dakshindinajpur, kolkata"
+2025,0.05,5.0,11,3,0,8,,"dakshindinajpur, hooghly, howrah, kolkata, medinipurwest, nadia, purbabardhaman, purbamedinipur"

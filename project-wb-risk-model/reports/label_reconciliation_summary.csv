@@ -1,0 +1,10 @@
+metric,value
+total_comparisons,160.0
+flood_pixel_numerator_mismatches,0.0
+binary_label_changes,28.0
+old_positive_labels,29.0
+new_positive_labels,57.0
+new_minus_old_positive_labels,28.0
+mean_old_flood_percent,1.3925334447653572
+mean_new_flood_percent,3.02185814104035
+mean_percent_difference_points,1.6293246962749925

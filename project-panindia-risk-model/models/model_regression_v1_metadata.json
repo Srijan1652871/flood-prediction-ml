@@ -1,0 +1,136 @@
+{
+  "algorithm": "XGBRegressor",
+  "n_estimators": 400,
+  "feature_columns": [
+    "MonsoonIntensity",
+    "TopographyDrainage",
+    "RiverManagement",
+    "Deforestation",
+    "Urbanization",
+    "ClimateChange",
+    "DamsQuality",
+    "Siltation",
+    "AgriculturalPractices",
+    "Encroachments",
+    "IneffectiveDisasterPreparedness",
+    "DrainageSystems",
+    "CoastalVulnerability",
+    "Landslides",
+    "Watersheds",
+    "DeterioratingInfrastructure",
+    "PopulationScore",
+    "WetlandLoss",
+    "InadequatePlanning",
+    "PoliticalFactors"
+  ],
+  "target_column": "FloodProbability",
+  "training_rows": 1117957,
+  "internal_holdout_metrics": {
+    "r2": 0.829,
+    "rmse": 0.0211,
+    "mae": 0.0169
+  },
+  "feature_stats": {
+    "MonsoonIntensity": [
+      0.0,
+      16.0,
+      4.921450467236218
+    ],
+    "TopographyDrainage": [
+      0.0,
+      18.0,
+      4.9266707037927215
+    ],
+    "RiverManagement": [
+      0.0,
+      16.0,
+      4.955322074104818
+    ],
+    "Deforestation": [
+      0.0,
+      17.0,
+      4.942240175606038
+    ],
+    "Urbanization": [
+      0.0,
+      17.0,
+      4.942516572640987
+    ],
+    "ClimateChange": [
+      0.0,
+      17.0,
+      4.934093171740953
+    ],
+    "DamsQuality": [
+      0.0,
+      16.0,
+      4.955877551641074
+    ],
+    "Siltation": [
+      0.0,
+      16.0,
+      4.927790603753096
+    ],
+    "AgriculturalPractices": [
+      0.0,
+      16.0,
+      4.942619438851405
+    ],
+    "Encroachments": [
+      0.0,
+      18.0,
+      4.9492297109817285
+    ],
+    "IneffectiveDisasterPreparedness": [
+      0.0,
+      16.0,
+      4.94523850201752
+    ],
+    "DrainageSystems": [
+      0.0,
+      17.0,
+      4.946893306272066
+    ],
+    "CoastalVulnerability": [
+      0.0,
+      17.0,
+      4.953999125189967
+    ],
+    "Landslides": [
+      0.0,
+      16.0,
+      4.931375714808351
+    ],
+    "Watersheds": [
+      0.0,
+      16.0,
+      4.929032154188399
+    ],
+    "DeterioratingInfrastructure": [
+      0.0,
+      17.0,
+      4.925906810369272
+    ],
+    "PopulationScore": [
+      0.0,
+      18.0,
+      4.927519573650865
+    ],
+    "WetlandLoss": [
+      0.0,
+      19.0,
+      4.95085946955026
+    ],
+    "InadequatePlanning": [
+      0.0,
+      16.0,
+      4.9405871603290645
+    ],
+    "PoliticalFactors": [
+      0.0,
+      16.0,
+      4.939003915177417
+    ]
+  },
+  "note": "internal_holdout_metrics is a genuine 15% held-out split never seen during training. See validate_regression.py for the Kaggle test.csv submission-file generation (no local score possible there -- Kaggle doesn't distribute test labels)."
+}

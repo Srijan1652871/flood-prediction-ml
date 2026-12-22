@@ -1,0 +1,31 @@
+year,event,district,documented_event,flood_pixels,valid_pixels,flood_percentage,annual_flooded,status
+2018,North Bengal July flood,Alipurduar,YES,1175,314699,0.37337265132714115,YES,OK
+2018,North Bengal September flood,Cooch Behar,YES,4341,379352,1.1443197874269808,YES,OK
+2019,Malda October flood,Malda,YES,34778,400577,8.681976249260442,YES,OK
+2019,Murshidabad October flood,Murshidabad,YES,124346,595758,20.871897649716832,YES,OK
+2020,South Bengal July flood,Paschim Medinipur,YES,61931,1021663,6.061783582257554,YES,OK
+2020,South Bengal July flood,Purba Medinipur,YES,15293,431608,3.543261478007822,YES,OK
+2020,South Bengal August flood,Hooghly,YES,21722,343713,6.319807513826943,YES,OK
+2020,South Bengal August flood,Howrah,YES,2449,156676,1.5630983686078275,YES,OK
+2020,September river flood,Murshidabad,YES,77219,595758,12.961470932828432,YES,OK
+2021,Cyclone Yaas coastal flooding,Purba Medinipur,YES,0,431608,0.0,NO,OK
+2021,August South Bengal flood,Paschim Medinipur,YES,23,1021663,0.0022512315704885074,YES,OK
+2021,August South Bengal flood,Purba Medinipur,YES,0,431608,0.0,NO,OK
+2021,September South Bengal flood,Howrah,YES,0,156676,0.0,NO,OK
+2021,September South Bengal flood,Hooghly,YES,0,343713,0.0,NO,OK
+2021,September South Bengal flood,Paschim Medinipur,YES,23,1021663,0.0022512315704885074,YES,OK
+2021,September South Bengal flood,Purba Medinipur,YES,0,431608,0.0,NO,OK
+2022,August coastal/tidal flood,Purba Medinipur,YES,32480,431608,7.525347074196956,YES,OK
+2022,August coastal/tidal flood,Paschim Medinipur,YES,30984,1021663,3.0327025643485177,YES,OK
+2023,North Bengal August flood,Jalpaiguri,YES,0,380258,0.0,NO,OK
+2023,North Bengal August flood,Alipurduar,YES,2167,314699,0.6885944982348212,YES,OK
+2023,North Bengal August flood,Cooch Behar,YES,6960,379352,1.83470760665556,YES,OK
+2024,September South Bengal major flood,Paschim Medinipur,YES,263,1021663,0.025742343610368583,YES,OK
+2024,September South Bengal major flood,Purba Medinipur,YES,0,431608,0.0,NO,OK
+2024,September South Bengal major flood,Hooghly,YES,0,343713,0.0,NO,OK
+2024,September South Bengal major flood,Howrah,YES,0,156676,0.0,NO,OK
+2024,September South Bengal major flood,Purba Bardhaman,YES,119,770952,0.015435461611099004,YES,OK
+2025,October North Bengal extreme rainfall/flood,Darjeeling,YES,395,353879,0.1116200735279573,YES,OK
+2025,October North Bengal extreme rainfall/flood,Jalpaiguri,YES,5473,380258,1.4392859584808209,YES,OK
+2025,October North Bengal extreme rainfall/flood,Alipurduar,YES,848,314699,0.2694638368726942,YES,OK
+2025,October North Bengal extreme rainfall/flood,Cooch Behar,YES,6319,379352,1.6657352538012191,YES,OK

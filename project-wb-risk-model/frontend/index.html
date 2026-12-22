@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WB Flood Risk Model</title>
+
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card-bg: #ffffff;
+      --border: #dfe3ea;
+      --text: #1c2430;
+      --text-muted: #667085;
+      --blue: #2563eb;
+      --green: #1a9c5d;
+      --amber: #c98a1a;
+      --red: #c0392b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 60px;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* =========================================================
+     TABS
+     ========================================================= */
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: #e9edf3;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab-button {
+      flex: 1;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-button:hover {
+      color: var(--text);
+    }
+
+    .tab-button.active {
+      background: white;
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* =========================================================
+     EXISTING STYLES
+     ========================================================= */
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .row>div {
+      flex: 1;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+      color: var(--text);
+    }
+
+    button {
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .score-num {
+      font-size: 40px;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .badge-HIGH {
+      background: var(--red);
+    }
+
+    .badge-MODERATE {
+      background: var(--amber);
+    }
+
+    .badge-LOW {
+      background: var(--green);
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .bar-track {
+      background: #eef1f5;
+      border-radius: 5px;
+      height: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 4px 0 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .error-box {
+      background: #fdecea;
+      border: 1px solid #f3c1bb;
+      color: var(--red);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .warn-box {
+      background: #fff8e6;
+      border: 1px solid #f0d9a0;
+      color: #8a6a1a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+    }
+
+    .status-dot.down {
+      background: var(--red);
+    }
+
+    #serverStatus {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    details {
+      margin-top: 8px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--blue);
+    }
+
+    pre {
+      font-size: 11px;
+      background: #f5f7fa;
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* =========================================================
+     BACKTEST STYLES
+     ========================================================= */
+
+    .backtest-result {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .backtest-probability {
+      font-size: 44px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .backtest-status {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .backtest-status.safe {
+      background: #e8f7ef;
+      color: var(--green);
+    }
+
+    .backtest-status.danger {
+      background: #fdecea;
+      color: var(--red);
+    }
+
+    .probability-bar {
+      width: 100%;
+      height: 12px;
+      background: #eef1f5;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 14px 0 4px;
+    }
+
+    .probability-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 6px;
+      transition: width 0.3s ease;
+    }
+
+    .backtest-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .month-name {
+      font-weight: 600;
+    }
+
+    .backtest-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .row {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .backtest-info {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrap">
+
+    <h1>West Bengal Flood Risk Model</h1>
+
+    <div class="subtitle">
+      Heuristic 4-component score + RandomForest classifier with real SHAP explainability.
+    </div>
+
+    <!-- =========================================================
+       SERVER STATUS
+       ========================================================= -->
+
+    <div id="serverStatus">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Checking server…</span>
+    </div>
+
+    <!-- =========================================================
+       TABS
+       ========================================================= -->
+
+    <div class="tabs">
+
+      <button class="tab-button active" id="riskTabButton" onclick="switchTab('risk')">
+        Flood Risk
+      </button>
+
+      <button class="tab-button" id="backtestTabButton" onclick="switchTab('backtest')">
+        Backtest
+      </button>
+
+    </div>
+
+
+    <!-- =========================================================
+       TAB 1 — EXISTING FLOOD RISK FEATURE
+       ========================================================= -->
+
+    <div id="riskTab" class="tab-content active">
+
+      <div class="card">
+
+        <div class="row">
+
+          <div>
+            <label>Latitude</label>
+            <input type="number" id="lat" step="0.0001" value="25.0000">
+          </div>
+
+          <div>
+            <label>Longitude</label>
+            <input type="number" id="lon" step="0.0001" value="88.1333">
+          </div>
+
+          <div>
+            <label>Date (Optional)</label>
+            <input type="date" id="date">
+          </div>
+
+        </div>
+
+        <button id="checkBtn">
+          Check Flood Risk
+        </button>
+
+        <div class="note">
+          Default coordinates are near Malda, West Bengal.
+        </div>
+
+      </div>
+
+      <div id="results"></div>
+
+    </div>
+
+
+    <!-- =========================================================
+       TAB 2 — BACKTEST
+       ========================================================= -->
+
+    <div id="backtestTab" class="tab-content">
+
+      <div class="card">
+
+        <div class="section-title">
+          Historical Flood Prediction
+        </div>
+
+        <div class="note" style="margin-top:0; margin-bottom:16px;">
+          Select a year and district. The model is trained only on
+          years before the selected year.
+        </div>
+
+        <div class="row">
+
+          <div>
+            <label for="backtestYear">
+              Year
+            </label>
+
+            <select id="backtestYear">
+              <option value="">
+                Loading years…
+              </option>
+            </select>
+          </div>
+
+          <div>
+            <label for="backtestDistrict">
+              District
+            </label>
+
+            <select id="backtestDistrict">
+              <option value="">
+                Loading districts…
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <button id="backtestBtn" disabled>
+          Check Flood Probability
+        </button>
+
+        <div class="note">
+          Final yearly probability is the maximum probability
+          across June–October.
+        </div>
+
+      </div>
+
+      <div id="backtestResults"></div>
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    /* =========================================================
+       COMMON API CONFIGURATION
+       ========================================================= */
+
+    const API_BASE = "";
+
+
+    /* =========================================================
+       EXISTING FLOOD RISK ELEMENTS
+       ========================================================= */
+
+    const latInput =
+      document.getElementById("lat");
+
+    const lonInput =
+      document.getElementById("lon");
+
+    const dateInput =
+      document.getElementById("date");
+
+    const checkBtn =
+      document.getElementById("checkBtn");
+
+    const resultsEl =
+      document.getElementById("results");
+
+    const statusDot =
+      document.getElementById("statusDot");
+
+    const statusText =
+      document.getElementById("statusText");
+
+
+    /* =========================================================
+       BACKTEST ELEMENTS
+       ========================================================= */
+
+    const backtestYear =
+      document.getElementById("backtestYear");
+
+    const backtestDistrict =
+      document.getElementById("backtestDistrict");
+
+    const backtestBtn =
+      document.getElementById("backtestBtn");
+
+    const backtestResults =
+      document.getElementById("backtestResults");
+
+
+    /* =========================================================
+       TAB SWITCHING
+       ========================================================= */
+
+    function switchTab(tabName) {
+
+      const riskTab =
+        document.getElementById("riskTab");
+
+      const backtestTab =
+        document.getElementById("backtestTab");
+
+      const riskTabButton =
+        document.getElementById("riskTabButton");
+
+      const backtestTabButton =
+        document.getElementById("backtestTabButton");
+
+
+      if (tabName === "risk") {
+
+        riskTab.classList.add("active");
+        backtestTab.classList.remove("active");
+
+        riskTabButton.classList.add("active");
+        backtestTabButton.classList.remove("active");
+
+      } else {
+
+        riskTab.classList.remove("active");
+        backtestTab.classList.add("active");
+
+        riskTabButton.classList.remove("active");
+        backtestTabButton.classList.add("active");
+
+      }
+
+    }
+
+
+    /* =========================================================
+       EXISTING HEALTH CHECK
+       ========================================================= */
+
+    async function checkHealth() {
+
+      try {
+
+        const res =
+          await fetch(
+            `${API_BASE}/api/health`
+          );
+
+        if (!res.ok) {
+          throw new Error();
+        }
+
+        statusDot.classList.remove("down");
+
+        statusText.textContent =
+          "Server online";
+
+      } catch {
+
+        statusDot.classList.add("down");
+
+        statusText.textContent =
+          "Server unreachable — is backend/app.py running?";
+
+      }
+
+    }
+
+
+    /* =========================================================
+       EXISTING FACTOR BAR
+       ========================================================= */
+
+    function factorBar(
+      name,
+      comp,
+      color
+    ) {
+
+      const pct =
+        comp.max > 0
+          ? (comp.score / comp.max) * 100
+          : 0;
+
+      return `
+      <div class="bar-label">
+        <span>${name}</span>
+        <span>${comp.score} / ${comp.max}</span>
+      </div>
+
+      <div class="bar-track">
+        <div
+          class="bar-fill"
+          style="width:${pct}%;background:${color};"
+        ></div>
+      </div>
+    `;
+
+    }
+
+
+    /* =========================================================
+       EXISTING SHAP BAR
+       ========================================================= */
+
+    function shapBar(
+      name,
+      pct,
+      color
+    ) {
+
+      return `
+      <div class="bar-label">
+        <span>${name}</span>
+        <span>${pct}%</span>
+      </div>
+
+      <div class="bar-track">
+        <div
+          class="bar-fill"
+          style="width:${pct}%;background:${color};"
+        ></div>
+      </div>
+    `;
+
+    }
+
+
+    /* =========================================================
+       EXISTING FLOOD RISK RESULT RENDERING
+       ========================================================= */
+
+    function renderResult(data) {
+
+      if (!data.resolved) {
+
+        resultsEl.innerHTML = `
+        <div class="card">
+          <div class="error-box">
+            ${data.message}
+          </div>
+        </div>
+      `;
+
+        return;
+      }
+
+
+      const cf =
+        data.contributing_factors;
+
+
+      const factorsHtml = `
+
+      ${factorBar(
+        "Terrain Proneness",
+        cf.terrain,
+        "#8b5cf6"
+      )}
+
+      ${factorBar(
+        "Hydrological Load",
+        cf.hydrological,
+        "#2563eb"
+      )}
+
+      ${factorBar(
+        "Atmospheric Trigger",
+        cf.atmospheric,
+        "#0891b2"
+      )}
+
+      ${cf.satellite
+          ? factorBar(
+            "Satellite Flood Extent",
+            cf.satellite,
+            "#dc2626"
+          )
+          : ""
+        }
+
+    `;
+
+
+      let wbHtml;
+
+
+      if (data.wb_model.error) {
+
+        wbHtml = `
+        <div class="error-box">
+          ${data.wb_model.error}
+        </div>
+      `;
+
+      } else {
+
+        const shap =
+          data.wb_model.shap_breakdown_pct;
+
+        wbHtml = `
+
+        <div class="bar-label">
+          <span>Flood Predicted</span>
+          <span>
+            ${data.wb_model.flood_predicted
+            ? "YES"
+            : "NO"
+          }
+          </span>
+        </div>
+
+        <div class="bar-label">
+          <span>Flood Probability</span>
+          <span>
+            ${(
+            data.wb_model.flood_probability
+            * 100
+          ).toFixed(1)
+          }%
+          </span>
+        </div>
+
+        <div
+          class="section-title"
+          style="margin-top:14px;"
+        >
+          What drives the ML model's classification (SHAP)
+        </div>
+
+        ${shapBar(
+            "Terrain",
+            shap.terrain,
+            "#8b5cf6"
+          )}
+
+        ${shapBar(
+            "Hydrological",
+            shap.hydrological,
+            "#2563eb"
+          )}
+
+        ${shapBar(
+            "Context (district/year/month)",
+            shap.context,
+            "#94a3b8"
+          )}
+
+      `;
+
+      }
+
+
+      const warnBlock =
+        data.warnings.length > 0
+          ? `
+          <div class="warn-box">
+            Rainfall data gaps:
+            ${data.warnings.join("; ")}
+          </div>
+        `
+          : "";
+
+
+      const proxyNote =
+        data.scoring_date_is_proxy
+          ? `
+          <div class="warn-box">
+            Using ${data.scoring_date} as a data proxy —
+            no real rainfall grid exists for today's actual
+            date yet.
+          </div>
+        `
+          : "";
+
+
+      resultsEl.innerHTML = `
+
+      <div class="card">
+
+        <div class="score-row">
+
+          <div class="score-num">
+            ${data.risk_score}
+          </div>
+
+          <span
+            class="badge badge-${data.risk_label}"
+          >
+            ${data.risk_label}
+          </span>
+
+        </div>
+
+        <div class="note">
+          ${data.district}, West Bengal ·
+          scored against ${data.scoring_date}
+        </div>
+
+        ${proxyNote}
+
+        <div
+          class="section-title"
+          style="margin-top:16px;"
+        >
+          Contributing Factors
+          (explains the score above exactly)
+        </div>
+
+        ${factorsHtml}
+
+      </div>
+
+
+      <div class="card">
+
+        <div class="section-title">
+          WB RandomForest Model — Separate Signal
+        </div>
+
+        <div
+          class="note"
+          style="margin-bottom:10px;"
+        >
+          This is the trained ML model's own prediction,
+          shown alongside the heuristic score above —
+          not the same number, and not claiming to explain it.
+        </div>
+
+        ${wbHtml}
+
+      </div>
+
+
+      <div class="card">
+
+        <details>
+
+          <summary>
+            View raw input values
+          </summary>
+
+          <pre>
+${JSON.stringify(
+        data.raw_inputs,
+        null,
+        2
+      )}
+          </pre>
+
+        </details>
+
+        ${warnBlock}
+
+      </div>
+
+    `;
+
+    }
+
+
+    /* =========================================================
+       EXISTING FLOOD RISK REQUEST
+       ========================================================= */
+
+    async function runCheck() {
+
+      const lat =
+        parseFloat(
+          latInput.value
+        );
+
+      const lon =
+        parseFloat(
+          lonInput.value
+        );
+
+      const dateVal = dateInput.value;
+
+      if (
+        Number.isNaN(lat)
+        ||
+        Number.isNaN(lon)
+      ) {
+
+        resultsEl.innerHTML = `
+        <div class="card">
+          <div class="error-box">
+            Enter valid numeric latitude
+            and longitude.
+          </div>
+        </div>
+      `;
+
+        return;
+
+      }
+
+
+      checkBtn.disabled = true;
+
+      checkBtn.textContent =
+        "Checking…";
+
+
+      resultsEl.innerHTML = `
+      <div class="card">
+        Loading…
+      </div>
+    `;
+
+
+      try {
+
+        let url = `${API_BASE}/api/flood-risk?lat=${lat}&lon=${lon}`;
+        if (dateVal) {
+          url += `&date=${encodeURIComponent(dateVal)}`;
+        }
+
+        const res =
+          await fetch(url);
+
+
+        const data =
+          await res.json();
+
+
+        if (!res.ok) {
+
+          resultsEl.innerHTML = `
+          <div class="card">
+            <div class="error-box">
+              ${data.error
+            ||
+            "Request failed."
+            }
+            </div>
+          </div>
+        `;
+
+        } else {
+
+          renderResult(data);
+
+        }
+
+      } catch {
+
+        resultsEl.innerHTML = `
+        <div class="card">
+          <div class="error-box">
+            Could not reach the server.
+            Is backend/app.py running on port 5004?
+          </div>
+        </div>
+      `;
+
+      } finally {
+
+        checkBtn.disabled = false;
+
+        checkBtn.textContent =
+          "Check Flood Risk";
+
+      }
+
+    }
+
+
+    /* =========================================================
+       BACKTEST — LOAD YEAR/DISTRICT OPTIONS
+       ========================================================= */
+
+    async function loadBacktestOptions() {
+
+      try {
+
+        const res =
+          await fetch(
+            `${API_BASE}/api/flood-probability-options`
+          );
+
+
+        const data =
+          await res.json();
+
+
+        if (!res.ok) {
+          throw new Error(
+            data.error ||
+            "Could not load options."
+          );
+        }
+
+
+        /* -------------------------------------------------------
+           YEARS
+           ------------------------------------------------------- */
+
+        backtestYear.innerHTML = "";
+
+        data.years.forEach(
+          (year) => {
+
+            const option =
+              document.createElement(
+                "option"
+              );
+
+            option.value = year;
+
+            option.textContent = year;
+
+            backtestYear.appendChild(
+              option
+            );
+
+          }
+        );
+
+
+        /* -------------------------------------------------------
+           DISTRICTS
+           ------------------------------------------------------- */
+
+        backtestDistrict.innerHTML = "";
+
+        data.districts.forEach(
+          (district) => {
+
+            const option =
+              document.createElement(
+                "option"
+              );
+
+            option.value = district;
+
+            option.textContent = district;
+
+            backtestDistrict.appendChild(
+              option
+            );
+
+          }
+        );
+
+
+        /* -------------------------------------------------------
+           Enable button
+           ------------------------------------------------------- */
+
+        backtestBtn.disabled =
+          data.years.length === 0
+          ||
+          data.districts.length === 0;
+
+
+      } catch (error) {
+
+        backtestYear.innerHTML = `
+        <option value="">
+          Unable to load years
+        </option>
+      `;
+
+        backtestDistrict.innerHTML = `
+        <option value="">
+          Unable to load districts
+        </option>
+      `;
+
+        backtestBtn.disabled = true;
+
+        backtestResults.innerHTML = `
+        <div class="card">
+          <div class="error-box">
+            Could not load Backtest options.
+            ${error.message || ""}
+          </div>
+        </div>
+      `;
+
+      }
+
+    }
+
+
+    /* =========================================================
+       BACKTEST — MONTH NAME
+       ========================================================= */
+
+    function getMonthName(month) {
+
+      const months = {
+        6: "June",
+        7: "July",
+        8: "August",
+        9: "September",
+        10: "October"
+      };
+
+      return (
+        months[month]
+        ||
+        String(month)
+      );
+
+    }
+
+
+    /* =========================================================
+       BACKTEST — RESULT RENDERING
+       ========================================================= */
+
+    function renderBacktestResult(
+      data
+    ) {
+
+      const probability =
+        Number(
+          data.flood_probability_percent
+        );
+
+
+      const statusClass =
+        data.flood_predicted
+          ? "danger"
+          : "safe";
+
+
+      const monthlyRows =
+        data.monthly_probabilities
+          .map(
+            (item) => {
+
+              const monthName =
+                getMonthName(
+                  item.month
+                );
+
+
+              return `
+              <tr>
+
+                <td class="month-name">
+                  ${monthName}
+                </td>
+
+                <td>
+                  ${item.probability_percent}%
+                </td>
+
+                <td>
+                  ${item.predicted
+                  ? "YES"
+                  : "NO"
+                }
+                </td>
+
+              </tr>
+            `;
+
+            }
+          )
+          .join("");
+
+
+      backtestResults.innerHTML = `
+
+      <div class="card">
+
+        <div class="backtest-result">
+
+          <div class="section-title">
+            ${data.district} — ${data.year}
+          </div>
+
+          <div class="backtest-probability">
+            ${probability.toFixed(2)}%
+          </div>
+
+          <div>
+            Maximum yearly flood probability
+          </div>
+
+          <div
+            class="probability-bar"
+          >
+            <div
+              class="probability-fill"
+              style="width:${Math.min(
+        probability,
+        100
+      )}%"
+            ></div>
+          </div>
+
+          <div
+            class="backtest-status ${statusClass}"
+          >
+            ${data.status}
+          </div>
+
+        </div>
+
+
+        <div class="backtest-info">
+
+          <div class="info-box">
+
+            <div class="info-label">
+              Training Period
+            </div>
+
+            <div class="info-value">
+              ${data.training_period}
+            </div>
+
+          </div>
+
+
+          <div class="info-box">
+
+            <div class="info-label">
+              Highest Probability Month
+            </div>
+
+            <div class="info-value">
+              ${getMonthName(
+        data.maximum_probability_month
+      )
+        }
+            </div>
+
+          </div>
+
+
+          <div class="info-box">
+
+            <div class="info-label">
+              Training Rows
+            </div>
+
+            <div class="info-value">
+              ${data.training_rows}
+            </div>
+
+          </div>
+
+
+          <div class="info-box">
+
+            <div class="info-label">
+              Positive Training Rows
+            </div>
+
+            <div class="info-value">
+              ${data.training_positive_rows}
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="backtest-note"
+        >
+          The selected year's data is not used for
+          training. For ${data.year}, the model uses only
+          data from ${data.training_period}. The final
+          yearly probability is the maximum probability
+          across June–October.
+        </div>
+
+      </div>
+
+
+      <div class="card">
+
+        <div class="section-title">
+          June–October Probabilities
+        </div>
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Month</th>
+              <th>Probability</th>
+              <th>Predicted</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+            ${monthlyRows}
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <div class="card">
+
+        <details>
+
+          <summary>
+            View prediction details
+          </summary>
+
+          <pre>
+${JSON.stringify(
+          data,
+          null,
+          2
+        )}
+          </pre>
+
+        </details>
+
+      </div>
+
+    `;
+
+    }
+
+
+    /* =========================================================
+       BACKTEST — RUN PREDICTION
+       ========================================================= */
+
+    async function runBacktest() {
+
+      const year =
+        backtestYear.value;
+
+      const district =
+        backtestDistrict.value;
+
+
+      if (!year || !district) {
+
+        backtestResults.innerHTML = `
+        <div class="card">
+          <div class="error-box">
+            Please select both a year and district.
+          </div>
+        </div>
+      `;
+
+        return;
+
+      }
+
+
+      backtestBtn.disabled = true;
+
+      backtestBtn.textContent =
+        "Checking…";
+
+
+      backtestResults.innerHTML = `
+      <div class="card">
+        Loading prediction…
+      </div>
+    `;
+
+
+      try {
+
+        const url =
+          `${API_BASE}/api/flood-probability` +
+          `?year=${encodeURIComponent(year)}` +
+          `&district=${encodeURIComponent(district)}`;
+
+
+        const res =
+          await fetch(url);
+
+
+        const data =
+          await res.json();
+
+
+        if (!res.ok) {
+
+          backtestResults.innerHTML = `
+          <div class="card">
+            <div class="error-box">
+              ${data.error
+            ||
+            "Prediction request failed."
+            }
+            </div>
+          </div>
+        `;
+
+        } else {
+
+          renderBacktestResult(
+            data
+          );
+
+        }
+
+      } catch (error) {
+
+        backtestResults.innerHTML = `
+        <div class="card">
+          <div class="error-box">
+            Could not reach the server.
+            Is backend/app.py running on port 5004?
+          </div>
+        </div>
+      `;
+
+      } finally {
+
+        backtestBtn.disabled = false;
+
+        backtestBtn.textContent =
+          "Check Flood Probability";
+
+      }
+
+    }
+
+
+    /* =========================================================
+       EVENT LISTENERS
+       ========================================================= */
+
+    checkBtn.addEventListener(
+      "click",
+      runCheck
+    );
+
+
+    backtestBtn.addEventListener(
+      "click",
+      runBacktest
+    );
+
+
+    /* =========================================================
+       INITIALIZATION
+       ========================================================= */
+
+    checkHealth();
+
+    loadBacktestOptions();
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+WB Model Validation -- 2025 Sentinel-1 holdout
+Rows evaluated: 100
+Positive rate in holdout: 0.110
+
+Accuracy:  0.8900
+Precision: 0.0000
+Recall:    0.0000
+F1:        0.0000
+
+Confusion matrix ([[TN, FP], [FN, TP]]):
+[[89  0]
+ [11  0]]
+
+Read this as: recall matters most for a flood-warning system --
+a missed flood (false negative) is worse than a false alarm.

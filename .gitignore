@@ -1,39 +1,43 @@
-# Python
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+.secrets/
+
+# Python environments and caches
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 *.egg-info/
+build/
+dist/
 
-# Environment — never commit secrets
-.env
-
-# ── DATA (excluded — too large / proprietary) ───────────────
-# All raw datasets, shapefiles, GRDs, TIFs are excluded.
-# Only models/*.pkl are kept (small, versioned, shareable).
-data/
-
-# ── Frontend ─────────────────────────────────────────────────
-frontend/dist/
-frontend/node_modules/
-
-# ── Scratch / one-off test files ─────────────────────────────
-test_lookups.py
-test_risk.py
-test.py
-checker.py
-apply_fixes.py
-elevation_lookup.py
-merge_srtm_tiles.py
-results_analysis.json
-
-# ── OS ───────────────────────────────────────────────────────
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# ── IDE ──────────────────────────────────────────────────────
+# Local editor and operating system files
 .vscode/
 .idea/
-*.swp
+.DS_Store
+Thumbs.db
+*.log
+
+# Shared raw datasets are supplied separately. Keep the catalog.
+/data-lake/*
+!/data-lake/DATASETS.md
+
+# Local uploads, retired experiments, and large generated exports
+/project-image-segmentation/uploads_tmp/
+/project-panindia-risk-model/reports/kaggle_submission.csv
+/archive/
+
+# Active pretrained models, metadata, and generated project data are kept.

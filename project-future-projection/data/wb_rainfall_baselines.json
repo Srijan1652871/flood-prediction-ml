@@ -1,0 +1,502 @@
+{
+  "Alipurduar": {
+    "slope_mm_per_year": 26.502,
+    "intercept": -50243.365,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 3431.42,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      2646.59,
+      3354.82,
+      4363.64,
+      3022.13,
+      3356.56,
+      3052.15,
+      3431.42
+    ],
+    "r_squared": 0.0114
+  },
+  "Bankura": {
+    "slope_mm_per_year": 60.667,
+    "intercept": -121543.653,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1322.26,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      896.61,
+      783.3,
+      1079.32,
+      1367.47,
+      939.43,
+      1064.11,
+      1322.26
+    ],
+    "r_squared": 0.3663
+  },
+  "Birbhum": {
+    "slope_mm_per_year": 25.12,
+    "intercept": -49973.317,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 934.04,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      459.97,
+      586.41,
+      1320.15,
+      1080.28,
+      593.11,
+      590.51,
+      934.04
+    ],
+    "r_squared": 0.0287
+  },
+  "Cooch Behar": {
+    "slope_mm_per_year": 110.972,
+    "intercept": -221154.957,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 3301.16,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      1800.69,
+      3008.1,
+      5028.85,
+      2432.72,
+      2872.41,
+      3389.22,
+      3301.16
+    ],
+    "r_squared": 0.0571
+  },
+  "Dakshin Dinajpur": {
+    "slope_mm_per_year": 116.555,
+    "intercept": -234865.429,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1200.96,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      386.87,
+      516.98,
+      648.19,
+      527.24,
+      617.17,
+      943.12,
+      1200.96
+    ],
+    "r_squared": 0.7916
+  },
+  "Darjeeling": {
+    "slope_mm_per_year": 61.343,
+    "intercept": -120548.423,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 3730.13,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      3478.68,
+      2898.78,
+      3564.09,
+      3316.63,
+      3655.36,
+      3334.77,
+      3730.13
+    ],
+    "r_squared": 0.2265
+  },
+  "Hooghly": {
+    "slope_mm_per_year": 28.64,
+    "intercept": -56879.221,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1221.38,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      840.7,
+      803.43,
+      1118.38,
+      1371.99,
+      934.18,
+      725.47,
+      1221.38
+    ],
+    "r_squared": 0.0666
+  },
+  "Howrah": {
+    "slope_mm_per_year": 7.876,
+    "intercept": -14535.801,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1495.81,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      1262.62,
+      1315.42,
+      1398.73,
+      1900.61,
+      1037.34,
+      1256.59,
+      1495.81
+    ],
+    "r_squared": 0.004
+  },
+  "Jalpaiguri": {
+    "slope_mm_per_year": 11.274,
+    "intercept": -19812.32,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 2803.0,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      2822.33,
+      2558.4,
+      3564.92,
+      2899.2,
+      3271.07,
+      2892.16,
+      2803.0
+    ],
+    "r_squared": 0.0053
+  },
+  "Kolkata": {
+    "slope_mm_per_year": 39.422,
+    "intercept": -78553.422,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1278.78,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      957.75,
+      893.43,
+      1425.85,
+      1213.96,
+      759.13,
+      1297.15,
+      1278.78
+    ],
+    "r_squared": 0.1186
+  },
+  "Malda": {
+    "slope_mm_per_year": 47.885,
+    "intercept": -95794.755,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1136.65,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      743.11,
+      1049.73,
+      1131.35,
+      775.49,
+      667.99,
+      1361.49,
+      1136.65
+    ],
+    "r_squared": 0.1633
+  },
+  "Murshidabad": {
+    "slope_mm_per_year": 15.81,
+    "intercept": -31202.907,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 878.78,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      606.65,
+      630.09,
+      987.26,
+      913.42,
+      591.4,
+      641.17,
+      878.78
+    ],
+    "r_squared": 0.0408
+  },
+  "Nadia": {
+    "slope_mm_per_year": -31.654,
+    "intercept": 64803.101,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 982.7,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      950.93,
+      871.99,
+      900.25,
+      1061.9,
+      418.92,
+      621.84,
+      982.7
+    ],
+    "r_squared": 0.0903
+  },
+  "North 24 Parganas": {
+    "slope_mm_per_year": 19.45,
+    "intercept": -37951.069,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1445.68,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      1099.46,
+      1237.8,
+      1507.35,
+      1983.93,
+      976.1,
+      1256.4,
+      1445.68
+    ],
+    "r_squared": 0.0161
+  },
+  "Paschim Medinipur": {
+    "slope_mm_per_year": 25.571,
+    "intercept": -50357.241,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1462.05,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      954.56,
+      1394.46,
+      1154.46,
+      2138.08,
+      1152.31,
+      992.29,
+      1462.05
+    ],
+    "r_squared": 0.0185
+  },
+  "Purba Bardhaman": {
+    "slope_mm_per_year": 94.091,
+    "intercept": -189208.491,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1105.99,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      352.23,
+      822.9,
+      1036.6,
+      1404.87,
+      803.14,
+      1126.27,
+      1105.99
+    ],
+    "r_squared": 0.3728
+  },
+  "Purba Medinipur": {
+    "slope_mm_per_year": 44.128,
+    "intercept": -87584.418,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1667.96,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      1391.27,
+      1594.96,
+      1135.9,
+      2398.41,
+      1253.32,
+      1739.0,
+      1667.96
+    ],
+    "r_squared": 0.0524
+  },
+  "Purulia": {
+    "slope_mm_per_year": 47.588,
+    "intercept": -94985.665,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1537.94,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      1115.98,
+      997.23,
+      996.39,
+      1685.64,
+      937.82,
+      1059.81,
+      1537.94
+    ],
+    "r_squared": 0.1202
+  },
+  "South 24 Parganas": {
+    "slope_mm_per_year": 53.201,
+    "intercept": -106091.283,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1608.91,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      1217.96,
+      1202.41,
+      1280.51,
+      2145.99,
+      1079.49,
+      1461.31,
+      1608.91
+    ],
+    "r_squared": 0.1006
+  },
+  "Uttar Dinajpur": {
+    "slope_mm_per_year": 29.826,
+    "intercept": -59266.803,
+    "baseline_year": 2024,
+    "baseline_total_mm_actual": 1108.02,
+    "years_used": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "yearly_totals_mm": [
+      758.21,
+      1002.72,
+      1326.22,
+      843.85,
+      968.22,
+      1074.57,
+      1108.02
+    ],
+    "r_squared": 0.1206
+  }
+}

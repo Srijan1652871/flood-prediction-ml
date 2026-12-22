@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flood Map Viewer — West Bengal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --border: #dfe3ea;
+    --text: #1c2430;
+    --text-muted: #667085;
+    --blue: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 14px 20px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  #serverStatus { font-size: 12px; color: var(--text-muted); }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1a9c5d; margin-right: 6px; }
+  .status-dot.down { background: #c0392b; }
+
+  .search-row { display: flex; gap: 8px; align-items: center; }
+  #searchInput {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; width: 220px;
+  }
+  #searchBtn, .toggle-btn, select {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; background: white; cursor: pointer;
+  }
+  #searchBtn { background: var(--blue); color: white; border: none; }
+
+  .controls {
+    padding: 10px 20px;
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .toggle-btn.active { background: var(--blue); color: white; }
+  .controls label { font-size: 12px; color: var(--text-muted); margin-right: 4px; }
+
+  #map { flex: 1; min-height: 0; }
+
+  #coordBox {
+    position: absolute;
+    top: 130px;
+    right: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  #coordBox .label { color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
+  #coordBox .note { color: var(--text-muted); font-size: 11px; margin-top: 6px; max-width: 220px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flood Map Viewer</h1>
+  <div id="serverStatus"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking server…</span></div>
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="Search a place, e.g. Kolkata">
+    <button id="searchBtn">Search</button>
+  </div>
+</header>
+
+<div class="controls">
+  <button class="toggle-btn active" id="toggleDistricts">WB Districts</button>
+  <button class="toggle-btn" id="toggleHistory">Flood History</button>
+  <label for="yearSelect">Year</label>
+  <select id="yearSelect"></select>
+  <label for="monthSelect">Month</label>
+  <select id="monthSelect"></select>
+</div>
+
+<div id="map"></div>
+
+<div id="coordBox">
+  <div class="label">Pinned Location</div>
+  <div id="coordText">—</div>
+  <div class="note">This project only displays the map. Flood risk scoring lives in project-wb-risk-model / project-panindia-risk-model.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const API_BASE = "";
+
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+  const yearSelect = document.getElementById("yearSelect");
+  const monthSelect = document.getElementById("monthSelect");
+  const toggleDistricts = document.getElementById("toggleDistricts");
+  const toggleHistory = document.getElementById("toggleHistory");
+  const coordBox = document.getElementById("coordBox");
+  const coordText = document.getElementById("coordText");
+  const searchInput = document.getElementById("searchInput");
+  const searchBtn = document.getElementById("searchBtn");
+
+  let map, pinMarker;
+  let districtsLayer = null;
+  let historyLayer = null;
+  let districtsVisible = true;
+  let historyVisible = false;
+  let mapConfig = null;
+
+  function getProp(properties, candidates) {
+    for (const key of candidates) {
+      if (properties[key] !== undefined) return properties[key];
+    }
+    return undefined;
+  }
+
+  const DISTRICT_NAME_KEYS = ["district", "District", "DISTRICT", "NAME_2", "District_Name"];
+  const FLOOD_STATUS_KEYS = ["flood", "Flood", "flood_status", "FLOOD"];
+
+  function districtStyle(feature) {
+    const floodVal = getProp(feature.properties, FLOOD_STATUS_KEYS);
+    const isFlooded = floodVal === 1 || floodVal === "1" || floodVal === true;
+    return {
+      fillColor: isFlooded ? "#c0392b" : "#1a9c5d",
+      fillOpacity: 0.45,
+      color: isFlooded ? "#922b21" : "#166a41",
+      weight: 1,
+    };
+  }
+
+  function historyStyle(feature) {
+    const prone = feature.properties.historically_flood_prone;
+    return {
+      fillColor: "#e67e22",
+      fillOpacity: prone ? 0.35 : 0.05,
+      color: "#c9701a",
+      weight: 1,
+      dashArray: "4,3",
+    };
+  }
+
+  function bindDistrictPopup(feature, layer) {
+    const name = getProp(feature.properties, DISTRICT_NAME_KEYS) ?? "Unknown district";
+    const floodVal = getProp(feature.properties, FLOOD_STATUS_KEYS);
+    const isFlooded = floodVal === 1 || floodVal === "1" || floodVal === true;
+    layer.bindTooltip(`<b>${name}</b><br>${isFlooded ? "Flooded this period" : "No flood recorded"}`);
+  }
+
+  function bindHistoryPopup(feature, layer) {
+    const name = feature.properties.district ?? "Unknown district";
+    const count = feature.properties.historical_event_count ?? 0;
+    layer.bindTooltip(`<b>${name}</b><br>${count} historical flood event(s) on record`);
+  }
+
+  async function loadMapConfig() {
+    const res = await fetch(`${API_BASE}/api/map-config`);
+    mapConfig = await res.json();
+
+    mapConfig.available_years.forEach(y => {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      if (y === mapConfig.available_years[mapConfig.available_years.length - 1]) opt.selected = true;
+      yearSelect.appendChild(opt);
+    });
+
+    mapConfig.monsoon_months.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = mapConfig.month_names[m] ?? m;
+      if (m === mapConfig.monsoon_months[mapConfig.monsoon_months.length - 1]) opt.selected = true;
+      monthSelect.appendChild(opt);
+    });
+
+    map = L.map("map").setView([mapConfig.map_center.lat, mapConfig.map_center.lon], mapConfig.default_zoom);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    map.on("click", onMapClick);
+
+    await refreshDistrictsLayer();
+  }
+
+  function onMapClick(e) {
+    const { lat, lng } = e.latlng;
+    if (pinMarker) map.removeLayer(pinMarker);
+    pinMarker = L.marker([lat, lng]).addTo(map);
+    coordText.textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    coordBox.style.display = "block";
+  }
+
+  async function refreshDistrictsLayer() {
+    if (districtsLayer) {
+      map.removeLayer(districtsLayer);
+      districtsLayer = null;
+    }
+    if (!districtsVisible) return;
+
+    const year = yearSelect.value;
+    const month = monthSelect.value;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/wb-geojson/${year}/${month}`);
+      if (!res.ok) {
+        console.warn(`No GeoJSON for ${year}-${month}`);
+        return;
+      }
+      const geojson = await res.json();
+      districtsLayer = L.geoJSON(geojson, { style: districtStyle, onEachFeature: bindDistrictPopup }).addTo(map);
+    } catch (e) {
+      console.error("Failed to load WB districts layer", e);
+    }
+  }
+
+  async function refreshHistoryLayer() {
+    if (historyLayer) {
+      map.removeLayer(historyLayer);
+      historyLayer = null;
+    }
+    if (!historyVisible) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/flood-history`);
+      if (!res.ok) {
+        console.warn("Flood history layer not available -- run convert_ifi_to_geojson.py");
+        return;
+      }
+      const geojson = await res.json();
+      historyLayer = L.geoJSON(geojson, { style: historyStyle, onEachFeature: bindHistoryPopup }).addTo(map);
+    } catch (e) {
+      console.error("Failed to load flood history layer", e);
+    }
+  }
+
+  toggleDistricts.addEventListener("click", () => {
+    districtsVisible = !districtsVisible;
+    toggleDistricts.classList.toggle("active", districtsVisible);
+    refreshDistrictsLayer();
+  });
+
+  toggleHistory.addEventListener("click", () => {
+    historyVisible = !historyVisible;
+    toggleHistory.classList.toggle("active", historyVisible);
+    refreshHistoryLayer();
+  });
+
+  yearSelect.addEventListener("change", refreshDistrictsLayer);
+  monthSelect.addEventListener("change", refreshDistrictsLayer);
+
+  async function runSearch() {
+    const query = searchInput.value.trim();
+    if (!query) return;
+
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ", India")}&limit=1`
+      );
+      const results = await res.json();
+      if (results.length === 0) {
+        alert("Location not found.");
+        return;
+      }
+      const { lat, lon } = results[0];
+      map.setView([parseFloat(lat), parseFloat(lon)], 11);
+      if (pinMarker) map.removeLayer(pinMarker);
+      pinMarker = L.marker([parseFloat(lat), parseFloat(lon)]).addTo(map);
+      coordText.textContent = `${parseFloat(lat).toFixed(4)}, ${parseFloat(lon).toFixed(4)}`;
+      coordBox.style.display = "block";
+    } catch (e) {
+      alert("Search failed -- check your internet connection (Nominatim is a live external service).");
+    }
+  }
+
+  searchBtn.addEventListener("click", runSearch);
+  searchInput.addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+
+  async function checkHealth() {
+    try {
+      const res = await fetch(`${API_BASE}/api/health`);
+      if (!res.ok) throw new Error("bad status");
+      const data = await res.json();
+      statusDot.classList.remove("down");
+      statusText.textContent = data.flood_history_available
+        ? "Server online — flood history layer ready"
+        : "Server online — flood history layer NOT generated yet";
+    } catch (e) {
+      statusDot.classList.add("down");
+      statusText.textContent = "Server unreachable — is backend/app.py running?";
+    }
+  }
+
+  checkHealth();
+  loadMapConfig();
+</script>
+</body>
+</html>

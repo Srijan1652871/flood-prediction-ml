@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7-Year Rainfall History</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --border: #dfe3ea;
+    --text: #1c2430;
+    --text-muted: #667085;
+    --blue: #2563eb;
+    --bar: #3b82f6;
+    --avg-line: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .row { display: flex; gap: 12px; margin-bottom: 14px; }
+  .row > div { flex: 1; }
+  input[type="number"] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 14px;
+  }
+  button {
+    background: var(--blue); color: white; border: none; padding: 11px 18px;
+    border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%;
+  }
+  button:hover { opacity: 0.92; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .result-label {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--text-muted); margin-bottom: 4px;
+  }
+  .result-value { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+
+  .chart {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 200px;
+    padding-top: 24px;
+    margin-top: 8px;
+  }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%;
+    background: var(--bar);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    min-height: 2px;
+  }
+  .bar-value { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .bar-label { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+  .avg-line {
+    position: absolute; left: 0; right: 0; border-top: 2px dashed var(--avg-line);
+  }
+  .avg-caption { font-size: 11px; color: var(--avg-line); text-align: right; margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-muted); font-weight: 600; }
+
+  .error-box {
+    background: #fdecea; border: 1px solid #f3c1bb; color: #c0392b;
+    padding: 12px 14px; border-radius: 8px; font-size: 14px;
+  }
+  .warn-box {
+    background: #fff8e6; border: 1px solid #f0d9a0; color: #8a6a1a;
+    padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-top: 10px;
+  }
+  .empty-note { color: var(--text-muted); font-size: 13px; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1a9c5d; margin-right: 6px; }
+  .status-dot.down { background: #c0392b; }
+  #serverStatus { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>7-Year Rainfall History</h1>
+  <div class="subtitle">Monsoon-season (June–October) totals, 2018–2024, from offline IMD gridded data.</div>
+  <div id="serverStatus"><span class="status-dot" id="statusDot"></span><span id="statusText">Checking server…</span></div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="lat">Latitude</label>
+        <input type="number" id="lat" step="0.0001" value="25.0000">
+      </div>
+      <div>
+        <label for="lon">Longitude</label>
+        <input type="number" id="lon" step="0.0001" value="88.1333">
+      </div>
+    </div>
+    <button id="checkBtn">Get Rainfall History</button>
+    <div class="hint" style="font-size:12px;color:var(--text-muted);margin-top:6px;">Default coordinates are near Malda, West Bengal.</div>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<script>
+  const API_BASE = "";
+
+  const latInput = document.getElementById("lat");
+  const lonInput = document.getElementById("lon");
+  const checkBtn = document.getElementById("checkBtn");
+  const resultsEl = document.getElementById("results");
+  const statusDot = document.getElementById("statusDot");
+  const statusText = document.getElementById("statusText");
+
+  async function checkHealth() {
+    try {
+      const res = await fetch(`${API_BASE}/api/health`);
+      if (!res.ok) throw new Error("bad status");
+      const data = await res.json();
+      statusDot.classList.remove("down");
+      statusText.textContent = `Server online — years loaded: ${data.years_loaded.join(", ")}`;
+    } catch (e) {
+      statusDot.classList.add("down");
+      statusText.textContent = "Server unreachable — is backend/app.py running?";
+    }
+  }
+
+  function renderChart(totals, average) {
+    const years = Object.keys(totals);
+    const values = years.map(y => totals[y] ?? 0);
+    const maxValue = Math.max(...values, average || 0, 1);
+
+    const avgPct = average ? (average / maxValue) * 100 : null;
+
+    const bars = years.map(y => {
+      const val = totals[y];
+      const pct = val !== null ? (val / maxValue) * 100 : 0;
+      return `
+        <div class="bar-col">
+          <div class="bar-value">${val !== null ? val.toFixed(0) : "N/A"}</div>
+          <div class="bar" style="height:${pct}%;"></div>
+          <div class="bar-label">${y}</div>
+        </div>
+      `;
+    }).join("");
+
+    const avgLine = avgPct !== null
+      ? `<div class="avg-line" style="bottom:${avgPct}%;"></div>`
+      : "";
+
+    return `
+      <div class="chart">
+        ${avgLine}
+        ${bars}
+      </div>
+      ${average !== null ? `<div class="avg-caption">- - - 7-year average: ${average.toFixed(0)} mm</div>` : ""}
+    `;
+  }
+
+  function renderTable(totals, deviations) {
+    const rows = Object.keys(totals).map(y => `
+      <tr>
+        <td>${y}</td>
+        <td>${totals[y] !== null ? totals[y].toFixed(1) + " mm" : "N/A"}</td>
+        <td>${deviations[y] !== undefined ? (deviations[y] >= 0 ? "+" : "") + deviations[y].toFixed(1) + " mm" : "—"}</td>
+      </tr>
+    `).join("");
+    return `
+      <table>
+        <thead><tr><th>Year</th><th>Monsoon Total</th><th>vs. Average</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function renderResult(data) {
+    const warnBlock = data.warnings && data.warnings.length > 0
+      ? `<div class="warn-box">${data.warnings.join("<br>")}</div>`
+      : "";
+
+    resultsEl.innerHTML = `
+      <div class="card">
+        <div class="result-label">Grid Cell Resolved</div>
+        <div class="result-value" style="font-weight:400;font-size:13px;">
+          lat_idx=${data.grid_cell.lat_idx}, lon_idx=${data.grid_cell.lon_idx} · monsoon window ${data.monsoon_window}
+        </div>
+        ${renderChart(data.monsoon_totals_mm, data.seven_year_average_mm)}
+        ${renderTable(data.monsoon_totals_mm, data.deviation_from_average_mm)}
+        ${warnBlock}
+      </div>
+    `;
+  }
+
+  async function runCheck() {
+    const lat = parseFloat(latInput.value);
+    const lon = parseFloat(lonInput.value);
+
+    if (Number.isNaN(lat) || Number.isNaN(lon)) {
+      resultsEl.innerHTML = `<div class="card"><div class="error-box">Enter valid numeric latitude and longitude.</div></div>`;
+      return;
+    }
+
+    checkBtn.disabled = true;
+    checkBtn.textContent = "Loading…";
+    resultsEl.innerHTML = `<div class="card"><div class="empty-note">Loading…</div></div>`;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/rainfall-history?lat=${lat}&lon=${lon}`);
+      const data = await res.json();
+      if (!res.ok) {
+        resultsEl.innerHTML = `<div class="card"><div class="error-box">${data.error || "Request failed."}</div></div>`;
+      } else {
+        renderResult(data);
+      }
+    } catch (e) {
+      resultsEl.innerHTML = `<div class="card"><div class="error-box">Could not reach the server. Is backend/app.py running on port 5002?</div></div>`;
+    } finally {
+      checkBtn.disabled = false;
+      checkBtn.textContent = "Get Rainfall History";
+    }
+  }
+
+  checkBtn.addEventListener("click", runCheck);
+  checkHealth();
+</script>
+</body>
+</html>
